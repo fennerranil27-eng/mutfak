@@ -405,6 +405,7 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
       <button type="button" class="btn wide" data-act="onb">Kurulumu baştan yap</button>
     </form>
     <div class="card" style="--i:1"><h3>Tercihler</h3><div id="prefs" style="margin-top:10px"></div></div>
+    <div class="card" style="--i:3"><h3>Yedek ve paylaşım</h3><div id="bk" style="margin-top:6px"></div></div>
     <div class="card" style="--i:2"><h3>Tariflerim</h3><div id="myrec" style="margin-top:6px"></div><button class="btn pri wide" data-act="newrec" style="margin-top:8px">Yeni tarif ekle</button></div>
   </section>
 </main>
@@ -983,6 +984,49 @@ async function obGps(){OB.busy=true;LP.err='';renderOnb();
   catch(e){if(!OB)return;OB.busy=false;LP.err='Konum alınamadı. İzin vermediysen adresle ara.';renderOnb()}}
 async function finishOnb(){const loc=OB.loc;S.onb=1;if(loc){S.loc=loc;S.depots=[];S.live=null}hideOnb();save();renderSettings();renderMarkets();
   if(loc){await updateLive(true);if(S.liveFail)regen()}else regen()}
+// ---- Yedek ve paylaşım ----
+const SITE='https://fennerranil27-eng.github.io/mutfak/';
+const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function pack(o){const u=new TextEncoder().encode(JSON.stringify(o));
+  if(window.CompressionStream){try{const cs=new Blob([u]).stream().pipeThrough(new CompressionStream('deflate'));return 'z'+b64e(new Uint8Array(await new Response(cs).arrayBuffer()))}catch(e){}}
+  return 'j'+b64e(u)}
+async function unpack(t){t=String(t).trim();if(t.startsWith('{'))return JSON.parse(t);t=t.replace(/^.*[#&?]al=/,'').replace(/\s+/g,'');const k=t[0];let b=b64d(t.slice(1));
+  if(k==='z'){const ds=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'));b=new Uint8Array(await new Response(ds).arrayBuffer())}else if(k!=='j')throw new Error('kod');
+  return JSON.parse(new TextDecoder().decode(b))}
+const BK_SKIP=['live','depots','liveFail','confirmFin'];
+const bkData=()=>{const o={};for(const k in S)if(!BK_SKIP.includes(k))o[k]=S[k];return {v:1,app:'hm',kind:'yedek',at:Date.now(),s:o}};
+function shareData(){const o={};for(const k of ['people','meals','plan','veg','lo','budget','market','loc','km','menu','custom','denge','mode','cseed'])o[k]=S[k];
+  const used=new Set((S.menu||[]).flatMap(x=>[x.r].concat(Object.values(x.c||{}))));o.custRec=S.custRec.filter(c=>used.has(c.id));
+  return {v:1,app:'hm',kind:'menu',at:Date.now(),s:o}}
+const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'bugün':d===1?'dün':d+' gün önce'};
+function renderBk(){const el=$('bk');if(!el)return;
+  el.innerHTML=`<p class="note" style="margin:0 0 10px">Verilerin yalnız bu telefonda. Telefonu değiştirir ya da uygulamayı silersen gider. ${S.bkAt?'Son yedek: '+ago(S.bkAt)+'.':'Henüz yedek almadın.'}</p>
+  <div class="row">${window.Capacitor&&!navigator.canShare?'':'<button class="btn" data-act="bkfile">Yedek dosyası</button>'}<button class="btn" data-act="bkcopy">Yedek kodunu kopyala</button></div>
+  <span class="lb" style="margin-top:16px">Geri yükle</span>
+  <textarea class="inp" id="bkin" rows="2" placeholder="Yedek kodunu ya da menü bağlantısını yapıştır" aria-label="Yedek kodu"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" data-act="bkload">Koddan yükle</button><label class="btn">Dosyadan yükle<input type="file" id="bkf" accept=".json,application/json,text/plain" hidden></label></div>
+  <span class="lb" style="margin-top:16px">Evdekilerle paylaş</span>
+  <p class="note" style="margin:0 0 8px">Bağlantıyı açan kişi aynı menüyü ve alışveriş listesini görür. Listedeki işaretler ortak değil.</p>
+  <button class="btn pri wide" data-act="mshare">Menü bağlantısını gönder</button>`}
+async function copyOrShow(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){const b=$('bkin');if(b){b.value=t;b.focus();b.select()}toast('Kopyalanamadı; kod kutuda, elle kopyala')}}
+let IMP=null;
+function openImp(d){if(!d||d.app!=='hm'||!d.s||typeof d.s!=='object')throw new Error('bu bir Haftalık Mutfak yedeği değil');IMP=d;sheetMode='imp';sheetI=-1;showSheet()}
+function renderImp(){const d=IMP,s=d.s,yed=d.kind==='yedek',n=Array.isArray(s.menu)?new Set(s.menu.map(x=>x.d)).size:0;
+  $('sheetc').innerHTML=`<span class="sk">${yed?'Yedek':'Paylaşılan menü'}</span><h2>${yed?'Yedeği geri yükle':'Bu menüyü al'}</h2>
+  <div class="row facts"><span>${new Date(d.at||Date.now()).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}</span>${s.people?`<span>${+s.people} kişi</span>`:''}${n?`<span>${n} günlük menü</span>`:''}${s.budget?`<span>${money(+s.budget)} bütçe</span>`:''}${s.loc&&s.loc.label?`<span>${esc(s.loc.label)}</span>`:''}</div>
+  ${yed?`<p style="margin:12px 0 0">${(s.custRec||[]).length} tarifim · ${(s.history||[]).length} hafta geçmiş · ${Object.keys(s.likes||{}).length} beğeni / beğenmeme</p>`:''}
+  <p class="note">${yed?'Bu telefondaki bütün verilerin yerine geçer.':'Menün, kişi sayısı, bütçe, konum ve market bununla değişir. Tariflerin, beğenilerin ve geçmişin kalır.'}</p>
+  <div class="row sacts"><button class="btn pri" data-act="impok">${yed?'Geri yükle':'Menüyü al'}</button><button class="btn" data-act="impno">Vazgeç</button></div>`}
+function applyImp(){if(genBusy){toast('Menü hazırlanıyor; birazdan tekrar dokun');return}const d=IMP,s=d.s,oldLoc=S.loc&&S.loc.label;IMP=null;
+  if(d.kind==='yedek'){const keep={live:S.live,depots:S.depots};for(const k of Object.keys(S))delete S[k];Object.assign(S,DEF,s);if(S.loc&&S.loc.label===oldLoc)Object.assign(S,keep);else{S.live=null;S.depots=[]}}
+  else{const cr=Array.isArray(s.custRec)?s.custRec:[];for(const k in s)if(k!=='custRec')S[k]=s[k];for(const c of cr)if(c&&c.id&&!S.custRec.some(x=>x.id===c.id))S.custRec.push(c);
+    S.bought={};S.prepDone={};S.locks={};S.split=null;if(!S.loc||S.loc.label!==oldLoc){S.live=null;S.depots=[]}}
+  if(!S.loc||!(+S.loc.lat))S.loc=HOME;S.onb=1;buildR();save();
+  try{history.replaceState(null,'',location.pathname+location.search+'#menu')}catch(e){location.hash='#menu'}
+  closeSheet();const ok=Array.isArray(S.menu)&&S.menu.length===slots().length&&S.menu.every(x=>RB[x.r]);
+  if(ok)renderAll();else{renderSettings();regen()}showTab();toast(d.kind==='yedek'?'Yedek geri yüklendi':'Menü alındı');
+  if(!S.live)setTimeout(()=>updateLive(false),1200)}
 // ---- Arayüz ----
 const DS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 const TABS=['menu','liste','butce','marketler','ayarlar'];
@@ -1028,7 +1072,7 @@ function renderSettings(){
   {const d=dz(),n=mainN();$('denge').innerHTML=GRP.map(([g,nm])=>{const dis=S.veg&&'tkf'.includes(g),[a,b]=dRange(g,n,d);
     return `<div class="drow${dis?' dis':''}"><span><b>${nm}</b><small>${dis?'etsiz menü açık':!b?'hiç gelmez':a===b?'haftada '+a:'haftada '+a+'–'+b}</small></span><div class="segw">${LV.map((l,i)=>`<button type="button" class="seg" data-act="denge" data-g="${g}" data-v="${i}" aria-pressed="${d[g]===i}"${dis?' disabled':''}>${l}</button>`).join('')}</div></div>`}).join('')+
     (dDirty?'<button type="button" class="btn pri wide" data-act="dapply" style="margin-top:12px">Bu dengeyle yeni menü</button>':'')}
-  $('veg').checked=!!S.veg;$('lo').checked=!!S.lo;
+  $('veg').checked=!!S.veg;$('lo').checked=!!S.lo;renderBk();
   const likes=Object.keys(S.likes).filter(id=>RB[id]);
   const chipsOf=v=>likes.filter(id=>S.likes[id]===v).map(id=>`<button class="chip" data-act="unlike" data-id="${esc(id)}">${esc(RB[id].n)} ${ic('x','ic sm')}</button>`).join('')||'<span class="note" style="margin:0">Henüz yok</span>';
   const nl=Object.keys(S.locks).filter(k=>S.locks[k]).length;
@@ -1106,7 +1150,7 @@ function renderMenu(){PT=prepTasks();
 function openSheet(i,lo){sheetMode='rec';sheetI=i;sheetLo=!!lo;showSheet()}
 function showSheet(){renderSheet();const sh=$('sheet');sh.hidden=false;document.body.style.overflow='hidden';raf(()=>raf(()=>sh.classList.add('on')))}
 function closeSheet(){const sh=$('sheet');sh.classList.remove('on');document.body.style.overflow='';sheetI=null;FR=null;setTimeout(()=>{if(sheetI==null&&!FR)sh.hidden=true},340)}
-function renderSheet(){if(sheetMode==='form')return renderForm();
+function renderSheet(){if(sheetMode==='form')return renderForm();if(sheetMode==='imp')return IMP?renderImp():closeSheet();
   const x=S.menu[sheetI];if(!x||!RB[x.r]){closeSheet();return}const r=RB[x.r],f=sheetLo?1:mult(x),lk=!!S.locks[lockKey(x)],lv=S.likes[r.id]>0,nu=nutr(r);
   const day=sheetLo?DAYS[x.d+1]+' · Öğle (akşamdan kalan)':DAYS[x.d]+' · '+SL[x.s];
   const cl=sheetLo?[]:compList(x),tot=mealCost(r,f)+cl.reduce((a,c)=>a+mealCost(c.r),0),nt=sheetLo?nu:yNut({r,x,lo:false});
@@ -1383,6 +1427,14 @@ document.addEventListener('click',async e=>{
   else if(a==='mode'){S.mode=v;renderSettings();regen()}
   else if(a==='plan'){S.plan=v;renderSettings();regen()}
   else if(a==='onb')showOnb();
+  else if(a==='bkfile'){const f=new File([JSON.stringify(bkData())],'haftalik-mutfak-yedek-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});S.bkAt=Date.now();save();
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Haftalık Mutfak yedeği'})}else{const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}toast('Yedek hazır. Dosyalar’a ya da kendine gönder.')}catch(err){if(err.name!=='AbortError')toast('Yedek gönderilemedi')}renderBk()}
+  else if(a==='bkcopy'){const c=await pack(bkData());S.bkAt=Date.now();save();renderBk();await copyOrShow(c,'Yedek kodu kopyalandı. Notlar’a ya da WhatsApp’ta kendine yapıştır.')}
+  else if(a==='bkload'){const t=$('bkin').value;if(!t.trim()){toast('Önce kodu yapıştır');return}try{openImp(await unpack(t))}catch(err){toast('Kod okunamadı. Tamamını yapıştırdığından emin ol.')}}
+  else if(a==='mshare'){const u=SITE+'#al='+await pack(shareData());
+    try{if(navigator.share){await navigator.share({title:'Haftalık menü',text:'Bu haftanın menüsü ve market listesi. Açınca "Menüyü al"a dokun.',url:u})}else await copyOrShow(u,'Bağlantı kopyalandı')}catch(err){if(err.name!=='AbortError')await copyOrShow(u,'Bağlantı kopyalandı')}}
+  else if(a==='impok')applyImp();
+  else if(a==='impno'){IMP=null;closeSheet();try{history.replaceState(null,'',location.pathname+location.search+'#menu')}catch(e){}if(!S.onb&&!S.menu)showOnb()}
   else if(a==='ogps')obGps();
   else if(a==='oppl'){S.people=Math.min(12,Math.max(1,S.people+(+v)));renderOnb()}
   else if(a==='omeal'){const n={...S.meals,[v]:!S.meals[v]};if(Object.values(n).some(Boolean)){S.meals=n;renderOnb()}}
@@ -1448,6 +1500,7 @@ document.addEventListener('change',e=>{
   if(t.id==='market'){S.market=t.value;S.split=null;regen()}
   else if(t.id==='veg'){S.veg=t.checked;regen()}
   else if(t.id==='oveg'){S.veg=t.checked}
+  else if(t.id==='bkf'&&t.files&&t.files[0]){t.files[0].text().then(x=>unpack(x)).then(openImp).catch(()=>toast('Dosya okunamadı')).finally(()=>{t.value=''})}
   else if(t.dataset.prep){S.prepDone=S.prepDone||{};if(t.checked)S.prepDone[t.dataset.prep]=1;else delete S.prepDone[t.dataset.prep];save();renderMenu()}
   else if(t.id==='obud'){const v=Math.round(+t.value);if(v>=100){S.budget=v;OB.bt=1;renderOnb()}}
   else if(t.id==='lo'){S.lo=t.checked;regen()}
@@ -1467,11 +1520,14 @@ window.addEventListener('hashchange',showTab);
 showTab();
 S.confirmFin=false;
 const valid=Array.isArray(S.menu)&&S.menu.length===slots().length&&S.menu.every(x=>RB[x.r]&&SL[x.s]&&S.meals[x.s]&&(x.s==='k'||S.plan==='sade'||x.c));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 renderLpm();
-if(!S.onb&&!S.menu){renderSettings();renderMarkets();showOnb()}else{
+const impH=/^#al=/.test(location.hash)?location.hash.slice(4):'';
+if(!S.onb&&!S.menu){renderSettings();renderMarkets();if(!impH)showOnb()}else{
 if(valid)renderAll();else{renderSettings();regen()}
-if(!(S.liveFail&&Date.now()-S.liveFail<6*36e5)&&(!S.live||Date.now()-S.live.at>2*864e5||S.live.loc!==S.loc.label))setTimeout(()=>updateLive(false),1500);
+if(!impH&&!(S.liveFail&&Date.now()-S.liveFail<6*36e5)&&(!S.live||Date.now()-S.live.at>2*864e5||S.live.loc!==S.loc.label))setTimeout(()=>updateLive(false),1500);
 }
+if(impH)unpack(impH).then(openImp).catch(()=>{toast('Menü bağlantısı okunamadı');if(!S.onb&&!S.menu)showOnb()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
