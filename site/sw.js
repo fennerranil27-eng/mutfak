@@ -1,5 +1,5 @@
 // Kazan: uygulama dosyalarını önbelleğe alır, internetsiz açılır.
-const V = 'mutfak-v18';
+const V = 'mutfak-v19';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

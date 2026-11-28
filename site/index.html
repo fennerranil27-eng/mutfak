@@ -356,6 +356,10 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
 .lrec h3{margin:18px 0 8px}
 .lrec .facts{margin:10px 0 4px}
 .tag.off{background:var(--chip);color:var(--mute)}
+.hv{margin-bottom:12px}
+.lgh{margin:16px 4px 8px;font-size:16px}.lgh span{color:var(--mute);font-weight:500}
+.hv>b{font-size:17px}
+.okc{color:var(--green);font-weight:600}
 .put{margin:14px 0 4px;padding:14px;border-radius:14px;background:var(--app)}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--sab));z-index:60;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -1192,7 +1196,7 @@ function roomLeave(){S.room=null;S.roomV=0;clearInterval(roomPoll);save();render
 function afterSave(){clearTimeout(ntT);ntT=setTimeout(()=>{ntSync();if(S.room&&SRV&&!genBusy&&Array.isArray(S.menu)){const h=hashOf(roomData());if(h!==roomHash)roomPushMenu()}},1500)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){roomTick();ntSync()}});
 // ---- Tarif kitaplığı ----
-const LCAT=[['all','Tümü',()=>true],['fav','Sevdiklerim',r=>S.likes[r.id]>0],['k','Kahvaltı',r=>r.t==='k'],
+const LCAT=[['all','Tümü',()=>true],['have','Elimdekilerle',()=>true],['fav','Sevdiklerim',r=>S.likes[r.id]>0],['k','Kahvaltı',r=>r.t==='k'],
   ['t','Tavuk',r=>r.t==='y'&&r.gm&1],['e','Et',r=>r.t==='y'&&r.gm&2],['f','Balık',r=>r.t==='y'&&r.gm&4],['b','Bakliyat',r=>r.t==='y'&&r.gm&8],['s','Sebze',r=>r.t==='y'&&r.gm&16],['h','Hamur işi',r=>r.t==='y'&&r.gm&32],
   ['so','Çorba',r=>r.role==='so'],['st','Pilav, garnitür',r=>r.role==='st'],['sa','Salata, meze',r=>r.role==='sa'],['de','Tatlı',r=>r.role==='de'],['mine','Tariflerim',r=>S.custRec.some(c=>c.id===r.id)]];
 let LIB=null;
@@ -1213,10 +1217,33 @@ function renderLib(){if(!LIB)return;const o=$('lib');
 function renderLibList(){const pool=libPool(),f=(LCAT.find(c=>c[0]===LIB.cat)||LCAT[0])[2],q=trn(LIB.q.trim());
   const inMenu=new Set((S.menu||[]).flatMap(x=>[x.r].concat(Object.values(x.c||{}))));
   const list=pool.filter(f).filter(r=>!q||trn(r.n).includes(q)||r.i.some(([k])=>trn(I[k].n).includes(q))).sort((a,b)=>(a.off-b.off)||a.n.localeCompare(b.n,'tr'));
+  if(LIB.cat==='have'){const h=haveSet(),rows=list.map(r=>({r,...haveInfo(r)})).filter(o=>o.used>0).sort((a,b)=>a.miss.length-b.miss.length||b.used-a.used||(a.r.off-b.r.off)||a.r.n.localeCompare(b.r.n,'tr'));
+    $('libn').textContent=h.size?rows.length+' tarif':'Malzeme seç';
+    const row=({r,miss})=>`<button class="lr" data-act="libopen" data-id="${esc(r.id)}"><span><b>${esc(r.n)}</b><small>${miss.length?'Eksik: '+miss.slice(0,3).map(k=>I[k].n.toLocaleLowerCase('tr-TR')).join(', ')+(miss.length>3?' +'+(miss.length-3):''):'<span class="okc">Hepsi elinde</span>'} · ${r.dk} dk</small></span>${inMenu.has(r.id)?'<span class="tag">menüde</span>':'<span></span>'}${ic('chev','chev')}</button>`;
+    const grp=[['Ana yemekler',o=>o.r.t==='y'],['Kahvaltı',o=>o.r.t==='k'],['Çorba, yan ve tatlı',o=>!!o.r.role]].map(([t,f])=>[t,rows.filter(f)]).filter(g=>g[1].length);
+    $('libb').innerHTML=hvHTML()+(!h.size?'':rows.length?grp.map(([t,g])=>`<h4 class="lgh">${t} <span>${g.length}</span></h4><div class="card lbl">${g.slice(0,40).map(row).join('')}</div>`).join('')
+      :'<div class="card"><p class="note" style="margin:0">Bu malzemelerle eşleşen tarif yok.</p></div>');return}
   $('libn').textContent=list.length+' tarif';
   $('libb').innerHTML=list.length?`<div class="card lbl">${list.map(r=>`<button class="lr" data-act="libopen" data-id="${esc(r.id)}"><span><b>${S.likes[r.id]>0?ic('heart','ic sm hr'):''}${esc(r.n)}</b><small>${esc(catOf(r))} · ${r.dk} dk · ≈ ${money(mealCost(r))}</small></span>${inMenu.has(r.id)?'<span class="tag">menüde</span>':r.off?'<span class="tag off">mevsimi değil</span>':'<span></span>'}${ic('chev','chev')}</button>`).join('')}</div>`
     :(()=>{const all=q&&LIB.cat!=='all'?pool.filter(r=>trn(r.n).includes(q)||r.i.some(([k])=>trn(I[k].n).includes(q))).length:0;
       return `<div class="card"><p class="note" style="margin:0">${all?`Bu kategoride “${esc(LIB.q)}” yok.`:`“${esc(LIB.q)}” için tarif yok. Başka bir kelime dene.`}</p>${all?`<button class="btn wide" data-act="libcat" data-v="all" style="margin-top:10px">Tüm tariflerde göster (${all})</button>`:''}</div>`})()}
+// Elimdekilerle pişir
+function haveSet(){if(!LIB.have)LIB.have=new Set((Array.isArray(S.have)?S.have:[]).filter(k=>I[k]));return LIB.have}
+function saveHave(){S.have=[...haveSet()];save()}
+const stapleK=k=>!I[k]||I[k].sp||I[k].s===5||home(k);
+const needK=r=>[...new Set(r.i.map(x=>x[0]).filter(k=>!stapleK(k)))];
+function haveInfo(r){const h=haveSet(),n=needK(r),miss=n.filter(k=>!h.has(k));return {used:n.length-miss.length,miss}}
+let POPK=null;
+function popular(){if(!POPK){const c={};for(const r of R)if(r.t==='y')for(const [k] of r.i)if(I[k]&&!I[k].sp&&!I[k].h&&I[k].s!==5)c[k]=(c[k]||0)+1;POPK=Object.keys(c).sort((a,b)=>c[b]-c[a])}return POPK}
+function hvSug(){const h=haveSet(),q=trn((LIB.hq||'').trim());
+  const ks=q?Object.keys(I).filter(k=>!I[k].sp&&I[k].s!==5&&!h.has(k)&&trn(I[k].n).includes(q)).slice(0,10):popular().filter(k=>!h.has(k)).slice(0,12);
+  return ks.length?ks.map(k=>`<button class="chip" data-act="hvadd" data-k="${k}">+ ${I[k].n}</button>`).join(''):'<span class="note">Bulunamadı</span>'}
+function hvHTML(){const h=haveSet();
+  return `<div class="card hv"><b>Elindeki malzemeler</b><p class="note" style="margin:2px 0 10px">Seç; bunlarla yapılabilecekler üstte çıkar. Baharat, yağ ve tuz evde var sayılır.</p>
+   ${h.size?`<div class="row">${[...h].map(k=>`<button class="chip" aria-pressed="true" data-act="hvdel" data-k="${k}" aria-label="${I[k].n} çıkar">${I[k].n} ×</button>`).join('')}</div>`:''}
+   <label class="lbs" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="hvq" type="search" placeholder="Malzeme ekle (ör. tavuk)" autocomplete="off" value="${esc(LIB.hq||'')}" aria-label="Malzeme ara"></label>
+   <span class="lb" style="margin-top:10px">${LIB.hq?'Sonuçlar':'Sık kullanılanlar'}</span><div class="row" id="hvs">${hvSug()}</div>
+   ${h.size?'<button class="lnk" data-act="hvclr" style="margin-top:10px">Seçimi temizle</button>':''}</div>`}
 function libSlots(r){return (S.menu||[]).map((x,i)=>({x,i})).filter(({x})=>slotOk(r,x))}
 function renderLibRec(){const r=RB[LIB.view];if(!r){LIB.view=null;return renderLib()}
   $('libt').textContent=r.n;$('libn').textContent=catOf(r);
@@ -1232,6 +1259,7 @@ function renderLibRec(){const r=RB[LIB.view];if(!r){LIB.view=null;return renderL
       <button class="btn pri wide" data-act="libput" data-i="${cur.i}" style="margin-top:10px">${DAYS[LIB.d]} ${SLD[LIB.s]} ${r.role?'ekle':'koy'}</button></div>`}
   $('libb').innerHTML=`<div class="card lrec"><button class="lnk" data-act="libback">← Tarifler</button>
     <div class="row facts"><span>${r.dk} dk</span><span>${S.people} kişi</span><span>≈ ${money(mealCost(r))}</span><span>≈ ${Math.round(nu[0])} kcal / kişi</span></div>
+    ${LIB.cat==='have'&&haveSet().size?(()=>{const {miss}=haveInfo(r);return `<p class="note" style="margin:10px 0 0">${miss.length?'Eksik: '+miss.map(k=>I[k].n.toLocaleLowerCase('tr-TR')).join(', ')+'.':'Gereken her şey elinde.'}</p>`})():''}
     ${r.off?`<p class="note" style="margin:10px 0 0">Mevsimi değil: ${offKeys(r).map(k=>`${I[k].n.toLocaleLowerCase('tr-TR')} ${ayTxt(k)} arası`).join(', ')}. Otomatik menüye girmez; istersen yine ekleyebilirsin.</p>`:''}
     ${put}
     <h3>Malzemeler</h3><ul class="ing">${r.i.map(([k,q])=>`<li><span>${I[k].n}</span><b>${fq(k,q*S.people)}</b></li>`).join('')}</ul>
@@ -1243,7 +1271,7 @@ function libPut(i){const r=RB[LIB.view],x=S.menu[i];if(!r||!x)return;
   if(r.role){x.co=x.co||{};x.co[r.role]=r.id;x.c=compose(x,RB[x.r])}else{x.r=r.id;x.co={};x.c=compose(x,r);S.locks[lockKey(x)]=true}
   save();closeLib();if(!$('sheet').hidden)closeSheet();refresh();toast(`${DAYS[x.d]} ${SLG[x.s]}: ${r.n}${r.role?' eklendi':' · kilitlendi'}`)}
 let libT=0;
-document.addEventListener('input',e=>{if(e.target.id==='libq'&&LIB){LIB.q=e.target.value;clearTimeout(libT);libT=setTimeout(renderLibList,120)}});
+document.addEventListener('input',e=>{if(e.target.id==='hvq'&&LIB){LIB.hq=e.target.value;const el=$('hvs');if(el)el.innerHTML=hvSug();return}if(e.target.id==='libq'&&LIB){LIB.q=e.target.value;clearTimeout(libT);libT=setTimeout(renderLibList,120)}});
 // ---- Arayüz ----
 const DS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 const TABS=['menu','liste','butce','marketler','ayarlar'];
@@ -1465,6 +1493,7 @@ function renderStock(){
   const opts=Object.keys(I).filter(k=>!I[k].sp&&!ks.includes(k)).map(k=>`<option value="${k}">${I[k].n}</option>`).join('');
   $('stock').innerHTML=`<h3>Dolabım</h3><p class="note" style="margin-top:2px">Evdeki miktarı yaz; menü önce bunları kullanır, listeden düşer.</p>
     <div style="margin-top:8px">${ks.map(k=>`<div class="frow"><span class="sn">${I[k].n}</span><input data-sk="${k}" inputmode="decimal" value="${nf(stockOf(k))}" aria-label="${I[k].n} miktarı"><span class="u">${unitLbl(k)}</span><button class="ib2" data-act="sdel" data-k="${k}" aria-label="${I[k].n} sil">${ic('x','ic')}</button></div>`).join('')||'<p class="note">Dolap boş.</p>'}</div>
+    ${ks.length?'<button class="btn wide" data-act="hvopen" style="margin-top:10px">Dolaptakilerle ne pişer?</button>':''}
     <div class="frow add"><select id="sk" aria-label="Malzeme seç">${opts}</select><input id="sq" inputmode="decimal" placeholder="miktar" aria-label="Miktar"><span class="u" id="su">${unitLbl(Object.keys(I).filter(k=>!I[k].sp&&!ks.includes(k))[0]||'pirinc')}</span><button class="btn" data-act="sadd">Ekle</button></div>
     <div class="split"><b>Hafta bitti mi?</b><span>Paketlerden artanlar (pirinç, bulgur, yağ…) dolaba geçer, yeni menü hazırlanır. Çabuk bozulanlar geçmez.</span>
     <button class="btn${S.confirmFin?' pri':''}" data-act="finish">${S.confirmFin?'Emin misin? Evet, haftayı bitir':'Haftayı bitir, artanları dolaba al'}</button></div>`;
@@ -1659,6 +1688,10 @@ document.addEventListener('click',async e=>{
   else if(a==='joinok')roomJoin();
   else if(a==='joinno'){JOIN=null;closeSheet();try{history.replaceState(null,'',location.pathname+location.search+'#menu')}catch(e){}if(!S.onb&&!S.menu)showOnb()}
   else if(a==='lib')openLib();
+  else if(a==='hvopen'){openLib();const h=haveSet();for(const k of Object.keys(S.stock||{}))if(I[k]&&stockOf(k)>0)h.add(k);LIB.cat='have';saveHave();renderLib()}
+  else if(a==='hvadd'){haveSet().add(el.dataset.k);LIB.hq='';saveHave();renderLib()}
+  else if(a==='hvdel'){haveSet().delete(el.dataset.k);saveHave();renderLib()}
+  else if(a==='hvclr'){haveSet().clear();saveHave();renderLib()}
   else if(a==='libpick')openLib(+el.dataset.i);
   else if(a==='libx')closeLib();
   else if(a==='libcat'){LIB.cat=v;renderLib()}
