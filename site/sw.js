@@ -1,5 +1,5 @@
 // Haftalık Mutfak: uygulama dosyalarını önbelleğe alır, internetsiz açılır.
-const V = 'mutfak-v6';
+const V = 'mutfak-v7';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
