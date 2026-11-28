@@ -360,6 +360,12 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
 .lgh{margin:16px 4px 8px;font-size:16px}.lgh span{color:var(--mute);font-weight:500}
 .hv>b{font-size:17px}
 .okc{color:var(--green);font-weight:600}
+.wk h3{margin-bottom:2px}
+.wr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.wr>div:first-child{min-width:0}
+.wr b{display:flex;align-items:center;gap:5px;font-size:16px}
+.wr small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.wr .row{flex:none;flex-wrap:nowrap;gap:2px}
 .put{margin:14px 0 4px;padding:14px;border-radius:14px;background:var(--app)}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--sab));z-index:60;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -943,6 +949,7 @@ function compareData(){
   return {items,per,best};
 }
 function finishWeek(){
+  wkArchive(false);
   const m=need(S.menu),ns={};
   for(const k of Object.keys(I)){const it=I[k];if(it.sp||home(k)||NOCARRY.has(k))continue;
     const q=m[k]||0,have=stockOf(k),n=q-have;const got=n>1e-6?buy(k,n).b:0;const left=have+got-q;
@@ -1195,6 +1202,31 @@ function roomJoin(){const {id,st}=JOIN;JOIN=null;S.room={id};S.menuAt=0;S.roomV=
 function roomLeave(){S.room=null;S.roomV=0;clearInterval(roomPoll);save();renderBk();toast('Ortak listeden ayrıldın')}
 function afterSave(){clearTimeout(ntT);ntT=setTimeout(()=>{ntSync();if(S.room&&SRV&&!genBusy&&Array.isArray(S.menu)){const h=hashOf(roomData());if(h!==roomHash)roomPushMenu()}},1500)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){roomTick();ntSync()}});
+// ---- Önceki menüler ----
+const weekId=(t)=>{const n=t?new Date(t):new Date(),w=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7));return w.getFullYear()+'-'+String(w.getMonth()+1).padStart(2,'0')+'-'+String(w.getDate()).padStart(2,'0')};
+const menuSig=m=>(m||[]).map(x=>x.d+x.s+x.r+Object.values(x.c||{}).join('')).join('|');
+const wkRange=id=>{const [y,mo,d]=id.split('-').map(Number),a=new Date(y,mo-1,d),b=new Date(y,mo-1,d+6),f=x=>x.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});return a.getMonth()===b.getMonth()?a.getDate()+'–'+f(b):f(a)+' – '+f(b)};
+function wkArchive(fav){if(!Array.isArray(S.menu)||!S.menu.length)return null;S.weeks=S.weeks||[];const sig=menuSig(S.menu);let w=S.weeks.find(x=>x.sig===sig);
+  if(w){w.at=Date.now();if(fav)w.fav=true}else{w={id:rid(10),at:Date.now(),wk:S.menuWk||weekId(),sig,fav:!!fav,people:S.people,cost:Math.round(cost(S.menu)),menu:S.menu.map(x=>({d:x.d,s:x.s,r:x.r,c:x.c?{...x.c}:undefined,co:x.co?{...x.co}:undefined})),cr:S.custRec.filter(c=>S.menu.some(x=>x.r===c.id))};S.weeks.unshift(w)}
+  const favs=S.weeks.filter(x=>x.fav),rest=S.weeks.filter(x=>!x.fav).slice(0,10);S.weeks=S.weeks.filter(x=>x.fav?favs.slice(0,20).includes(x):rest.includes(x));return w}
+function wkAuto(){if(Array.isArray(S.menu)&&S.menu.length&&S.menuWk&&S.menuWk!==weekId())wkArchive(false)}
+function wkHTML(){const W=(S.weeks||[]).filter(w=>Array.isArray(w.menu)&&w.menu.length),sig=menuSig(S.menu),saved=W.find(w=>w.sig===sig&&w.fav);
+  return `<div class="card wk"><h3>Önceki menüler</h3>
+   ${saved?'<p class="note" style="margin:4px 0 8px">Bu haftanın menüsü saklandı.</p>':'<button class="btn wide" data-act="wksave" style="margin:8px 0 6px">Bu haftanın menüsünü sakla</button>'}
+   ${W.filter(w=>w.sig!==sig).map(w=>{const dn=w.menu.filter(x=>x.s==='a').map(x=>RB[x.r]?RB[x.r].n.split(',')[0]:'').filter(Boolean);
+     return `<div class="wr"><div><b>${w.fav?ic('heart','ic sm hr'):''}${wkRange(w.wk)}</b><small>${esc(dn.slice(0,3).join(' · '))}${dn.length>3?' +'+(dn.length-3):''}</small><small>${w.people} kişi · ≈ ${money(w.cost)}</small></div>
+       <div class="row"><button class="btn" data-act="wkuse" data-id="${w.id}">Tekrarla</button><button class="ib3" data-act="wkdel" data-id="${w.id}" aria-label="${wkRange(w.wk)} menüsünü sil">${ic('x','ic')}</button></div></div>`}).join('')||'<p class="note" style="margin:6px 0 0">Hafta bitince ya da sakladığında menüler burada durur; tek dokunuşla tekrarlarsın.</p>'}</div>`}
+async function wkUse(id){const w=(S.weeks||[]).find(x=>x.id===id);if(!w||genBusy)return;
+  for(const c of w.cr||[])if(!S.custRec.some(x=>x.id===c.id))S.custRec.push(c);buildR();
+  wkArchive(false);const sl=slots(),by={};for(const x of w.menu)if(RB[x.r])by[x.d+x.s]=x;
+  const full=sl.every(x=>by[x.d+x.s]);
+  const nm=sl.map(x=>{const o=by[x.d+x.s];return o?{...x,r:o.r,co:o.co?{...o.co}:{},c:o.c?{...o.c}:undefined}:{...x,r:(S.menu.find(y=>y.d===x.d&&y.s===x.s)||{}).r||pool(x.s==='k'?'k':'y')[0].id}});
+  for(const x of nm){if(!x.c||!Object.values(x.c).every(i=>RB[i]))x.c=compose(x,RB[x.r])}
+  w.at=Date.now();
+  if(full){S.menu=nm;S.menuWk=weekId();S.bought={};S.open={};S.prepDone={};S.locks={};save();renderAll();toast(wkRange(w.wk)+' menüsü yüklendi')}
+  else{const keep=S.locks;S.locks={};for(const x of nm)if(by[x.d+x.s])S.locks[lockKey(x)]=true;S.menu=nm;save();await regen();S.locks=keep;
+    for(const x of S.menu){const o=by[x.d+x.s];if(o&&o.r===x.r&&o.c){x.co=o.co?{...o.co}:{};x.c={...o.c}}}save();renderAll();toast('Menü yüklendi; eksik öğünler tamamlandı')}
+  const off=S.menu.filter(x=>RB[x.r]&&RB[x.r].off).length;if(off)setTimeout(()=>toast(off+' yemeğin şu an mevsimi değil'),2600)}
 // ---- Tarif kitaplığı ----
 const LCAT=[['all','Tümü',()=>true],['have','Elimdekilerle',()=>true],['fav','Sevdiklerim',r=>S.likes[r.id]>0],['k','Kahvaltı',r=>r.t==='k'],
   ['t','Tavuk',r=>r.t==='y'&&r.gm&1],['e','Et',r=>r.t==='y'&&r.gm&2],['f','Balık',r=>r.t==='y'&&r.gm&4],['b','Bakliyat',r=>r.t==='y'&&r.gm&8],['s','Sebze',r=>r.t==='y'&&r.gm&16],['h','Hamur işi',r=>r.t==='y'&&r.gm&32],
@@ -1395,7 +1427,7 @@ function renderMenu(){PT=prepTasks();
           return `<button class="mr${y.lo?' lo':''}" data-act="open" data-i="${y.i}" data-lo="${y.lo?1:0}"><span class="mt"><small>${SL[y.x.s]}${y.lo?' · akşamdan kalan':''}${dbl?' · 2 kat pişir':''}</small><b>${lk?ic('lock','ic sm'):''}${lv?ic('heart','ic sm hr'):''}${esc(r.n)}</b>${!y.lo&&compList(y.x).length?`<small class="cm">+ ${compList(y.x).map(c=>esc(c.r.n)).join(' · ')}</small>`:''}<small class="mm">${y.lo?'Isıt, servis et':planTime(y.x)+' dk'}${pr.length?`<span class="pm">${ic('timer','ic sm')}hazırlık</span>`:''}</small></span><span class="mc">${y.lo?'':'≈ '+money(mealCost(r,mult(y.x))+compCost(y.x))}</span>${ic('chev','chev')}</button>`}).join('')+`</article>`;
     }
   }
-  $('days').innerHTML=h&&prepTodayHTML()+mixHTML()+h||'<div class="card"><p>Ayarlar’dan en az bir öğün seç.</p></div>';
+  $('days').innerHTML=h&&prepTodayHTML()+mixHTML()+h+wkHTML()||'<div class="card"><p>Ayarlar’dan en az bir öğün seç.</p></div>';
 }
 // ---- Alttan açılan sayfa: tarif ya da tarif formu ----
 function openSheet(i,lo){sheetMode='rec';sheetI=i;sheetLo=!!lo;showSheet()}
@@ -1643,7 +1675,7 @@ async function regen(base){
   try{
     S.cseed=Math.random()*1e9|0;
     const m=await generateAsync(p=>genSet(base+(.94-base)*p));
-    S.menu=m;S.bought={};S.open={};S.prepDone={};selDay=null;save();
+    wkAuto();S.menu=m;S.menuWk=weekId();S.bought={};S.open={};S.prepDone={};selDay=null;save();
   }catch(e){}
   genSet(1);
   await Promise.race([genFull(),new Promise(r=>setTimeout(r,5000))]);
@@ -1688,6 +1720,9 @@ document.addEventListener('click',async e=>{
   else if(a==='joinok')roomJoin();
   else if(a==='joinno'){JOIN=null;closeSheet();try{history.replaceState(null,'',location.pathname+location.search+'#menu')}catch(e){}if(!S.onb&&!S.menu)showOnb()}
   else if(a==='lib')openLib();
+  else if(a==='wksave'){wkArchive(true);save();renderMenu();toast('Menü saklandı')}
+  else if(a==='wkuse')wkUse(el.dataset.id);
+  else if(a==='wkdel'){S.weeks=(S.weeks||[]).filter(w=>w.id!==el.dataset.id);save();renderMenu()}
   else if(a==='hvopen'){openLib();const h=haveSet();for(const k of Object.keys(S.stock||{}))if(I[k]&&stockOf(k)>0)h.add(k);LIB.cat='have';saveHave();renderLib()}
   else if(a==='hvadd'){haveSet().add(el.dataset.k);LIB.hq='';saveHave();renderLib()}
   else if(a==='hvdel'){haveSet().delete(el.dataset.k);saveHave();renderLib()}
@@ -1796,6 +1831,7 @@ showTab();
 S.confirmFin=false;
 const valid=Array.isArray(S.menu)&&S.menu.length===slots().length&&S.menu.every(x=>RB[x.r]&&SL[x.s]&&S.meals[x.s]&&(x.s==='k'||S.plan==='sade'||x.c));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if(Array.isArray(S.menu)&&S.menu.length&&!S.menuWk){S.menuWk=weekId()}
 renderLpm();
 const impH=/^#al=/.test(location.hash)?location.hash.slice(4):'',evH=/^#ev=[A-Za-z0-9_-]{16,64}$/.test(location.hash)&&SRV?location.hash.slice(4):'';
 if(!S.onb&&!S.menu){renderSettings();renderMarkets();if(!impH&&!evH)showOnb()}else{
