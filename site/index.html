@@ -1095,7 +1095,7 @@ function renderImp(){const d=IMP,s=d.s,yed=d.kind==='yedek',n=Array.isArray(s.me
   <p class="note">${yed?'Bu telefondaki bütün verilerin yerine geçer.':'Menün, kişi sayısı, bütçe, konum ve market bununla değişir. Tariflerin, beğenilerin ve geçmişin kalır.'}</p>
   <div class="row sacts"><button class="btn pri" data-act="impok">${yed?'Geri yükle':'Menüyü al'}</button><button class="btn" data-act="impno">Vazgeç</button></div>`}
 function applyImp(){if(genBusy){toast('Menü hazırlanıyor; birazdan tekrar dokun');return}const d=IMP,s=d.s,oldLoc=S.loc&&S.loc.label;IMP=null;
-  if(d.kind==='yedek'){const keep={live:S.live,depots:S.depots};for(const k of Object.keys(S))delete S[k];Object.assign(S,DEF,s);if(S.loc&&S.loc.label===oldLoc)Object.assign(S,keep);else{S.live=null;S.depots=[]}}
+  if(d.kind==='yedek'){const keep={live:S.live,depots:S.depots,nt:S.nt,room:S.room,roomV:S.roomV};for(const k of Object.keys(S))delete S[k];Object.assign(S,DEF,s);S.nt=keep.nt?{...keep.nt}:(s.nt?{...s.nt,on:false,id:rid(24),h:''}:undefined);if(!S.nt)delete S.nt;S.room=keep.room||s.room||null;S.roomV=keep.room?keep.roomV:0;if(S.loc&&S.loc.label===oldLoc)Object.assign(S,keep);else{S.live=null;S.depots=[]}}
   else{const cr=Array.isArray(s.custRec)?s.custRec:[];for(const k in s)if(k!=='custRec')S[k]=s[k];for(const c of cr)if(c&&c.id&&!S.custRec.some(x=>x.id===c.id))S.custRec.push(c);
     S.bought={};S.prepDone={};S.locks={};S.split=null;if(!S.loc||S.loc.label!==oldLoc){S.live=null;S.depots=[]}}
   if(!S.loc||!(+S.loc.lat))S.loc=HOME;S.onb=1;buildR();save();
@@ -1138,8 +1138,17 @@ async function ntEnable(){const n=ntS(),sp=ntSupport();
 async function ntDisable(){const n=ntS();n.on=false;n.h='';save();renderNt();
   try{if(ntSupport()==='native'){const L=LN(),p=await L.getPending();if(p.notifications.length)await L.cancel({notifications:p.notifications.map(x=>({id:x.id}))})}else if(SRV)await api('/push/'+n.id,{method:'DELETE'})}catch(e){}}
 async function ntTest(){const nx=ntPlan()[0],m=nx?{title:nx.title,body:nx.body,url:nx.url}:{title:'Bildirimler açık',body:'Akşam hazırlıkları ve market günü buradan hatırlatılacak.'};
-  try{if(ntSupport()==='native'){await LN().schedule({notifications:[{id:999,title:m.title,body:m.body,schedule:{at:new Date(Date.now()+3000)},extra:{url:m.url||'./#menu'}}]})}else await api('/push/'+ntS().id+'/test',{method:'POST',body:JSON.stringify(m)});
-    toast(nx?'Sıradaki hatırlatmanın örneği gönderildi':'Deneme bildirimi gönderildi')}catch(e){toast('Gönderilemedi')}}
+  try{if(ntSupport()==='native'){await LN().schedule({notifications:[{id:999,title:m.title,body:m.body,schedule:{at:new Date(Date.now()+3000)},extra:{url:m.url||'./#menu'}}]})}
+    else{const r=await api('/push/'+ntS().id+'/test',{method:'POST',body:JSON.stringify(m)});const st=r&&r.durum;
+      if(!(st>=200&&st<300)){ntS().on=false;ntS().h='';save();renderNt();toast('Bu cihazın bildirim kaydı geçersiz. Hatırlatmaları yeniden aç.');return}}
+    toast(nx?'Sıradaki hatırlatmanın örneği gönderildi':'Deneme bildirimi gönderildi')}catch(e){toast('Gönderilemedi. İnternet bağlantını kontrol et.')}}
+// Açılışta: izin ya da abonelik kaybolduysa düğmeyi kapat; varsa sunucudaki kaydı tazele
+let ntChecked=false;
+async function ntCheck(){const n=ntS();if(ntChecked||!n.on||ntSupport()!=='web')return;ntChecked=true;
+  try{if(Notification.permission!=='granted'){n.on=false;n.h='';save();renderNt();return}
+    const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(!sub){n.on=false;n.h='';save();renderNt();return}
+    await api('/push/'+n.id,{method:'POST',body:JSON.stringify({sub:sub.toJSON()})});n.h='';ntSync(true)}catch(e){ntChecked=false}}
 function renderNt(){const el=$('nt');if(!el)return;const sp=ntSupport(),n=ntS();
   if(!sp){$('ntc').hidden=true;return}$('ntc').hidden=false;
   if(sp==='ios-tab'){el.innerHTML='<p class="note" style="margin:0">iPhone’da bildirim için uygulamayı Safari’den değil, ana ekrandaki Kazan simgesinden aç.</p>';return}
@@ -1763,6 +1772,7 @@ if(!impH&&!(S.liveFail&&Date.now()-S.liveFail<6*36e5)&&(!S.live||Date.now()-S.li
 if(evH){if(S.room&&S.room.id===evH){try{history.replaceState(null,'',location.pathname+location.search+'#menu')}catch(e){}}else roomJoinAsk(evH)}
 if(S.room&&Array.isArray(S.menu))roomHash=hashOf(roomData());
 roomStart();
+setTimeout(ntCheck,1200);
 try{if(isNative()&&LN())LN().addListener('localNotificationActionPerformed',a=>{const u=a&&a.notification&&a.notification.extra&&a.notification.extra.url;if(u){location.hash=u.replace(/^\.\//,'');showTab()}})}catch(e){}
 if(impH)unpack(impH).then(openImp).catch(()=>{toast('Menü bağlantısı okunamadı');if(!S.onb&&!S.menu)showOnb()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
