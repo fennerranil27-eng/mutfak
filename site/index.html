@@ -7,11 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mutfak">
+<meta name="apple-mobile-web-app-title" content="Kazan">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<title>Haftalık Mutfak</title>
+<title>Kazan · haftalık menü ve market listesi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -307,6 +308,7 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
 .dprep .pt{border-top:0;padding:8px 0;font-size:14px}
 .dprep .pt+.pt{border-top:1px dashed var(--line)}
 .mr .pm{color:var(--accent);font-weight:600;display:flex;align-items:center;gap:4px}
+.tb h1{display:flex;align-items:center;gap:8px}.tb h1 .lg{width:32px;height:28px;flex:none}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--sab));z-index:60;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:380px){.ringw{grid-template-columns:minmax(0,1fr)}.ring{margin:0 auto}}
@@ -316,7 +318,7 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
 <body>
 <header class="top">
   <div class="tb">
-    <h1>Haftalık Mutfak</h1>
+    <h1><svg class="lg" viewBox="8 16 84 70" aria-hidden="true"><g fill="none" stroke="#fff4e6" stroke-width="5" stroke-linecap="round"><path d="M36 37C32 32 40 28 36 21"/><path d="M50 37C46 32 54 28 50 21"/><path d="M64 37C60 32 68 28 64 21"/></g><rect x="16" y="43" width="68" height="8" rx="4" fill="#fff4e6"/><path d="M20 50H80V64C80 74.5 72 82 61.5 82H38.5C28 82 20 74.5 20 64Z" fill="#fff4e6"/><rect x="9" y="56" width="9" height="5.5" rx="2.75" fill="#fff4e6"/><rect x="82" y="56" width="9" height="5.5" rx="2.75" fill="#fff4e6"/><g fill="#cf3a22"><circle cx="29" cy="64" r="3.2"/><circle cx="36" cy="64" r="3.2"/><circle cx="43" cy="64" r="3.2"/><circle cx="50" cy="64" r="3.2"/><circle cx="57" cy="64" r="3.2"/><circle cx="64" cy="64" r="3.2"/></g><circle cx="71" cy="64" r="3.2" fill="#f2b13a"/></svg>Kazan</h1>
     <button class="ib" data-act="gen" aria-label="Yeni menü oluştur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   </div>
   <a class="sum" href="#butce" aria-label="Bütçe ayrıntıları">
@@ -961,7 +963,7 @@ function hideOnb(){$('onb').hidden=true;document.body.style.overflow='';OB=null}
 function renderOnb(){if(!OB)return;const st=OB.step;
   $('obdots').innerHTML=[0,1,2].map(i=>`<i class="${i<st?'d':i===st?'c':''}"></i>`).join('');
   let h='';
-  if(st===0)h=`<span class="sk">Haftalık Mutfak · 1 / 3</span><h2>${OB.re?'':'Hoş geldin! '}Nerede alışveriş yapıyorsun?</h2><p class="lead">Yakındaki marketleri ve raf fiyatlarını bu konuma göre bulacağım.</p>
+  if(st===0)h=`<span class="sk">Kazan · 1 / 3</span><h2>${OB.re?'':'Hoş geldin! '}Nerede alışveriş yapıyorsun?</h2><p class="lead">Yakındaki marketleri ve raf fiyatlarını bu konuma göre bulacağım.</p>
     <button type="button" class="btn pri wide" data-act="ogps"${OB.busy?' disabled':''}>${ic('pin','ic')} ${OB.busy?'Konum alınıyor…':'Konumumu kullan'}</button>
     <p class="or">ya da adres ara</p>${locPickHTML('o')}
     ${OB.loc?`<div class="osel">${ic('pin','ic')}<span><small>Seçilen konum</small>${esc(OB.loc.label)}</span></div>`:OB.re?`<p class="note">Şu anki konum: ${esc(S.loc.label)}</p>`:''}
@@ -1011,7 +1013,7 @@ function renderBk(){const el=$('bk');if(!el)return;
   <button class="btn pri wide" data-act="mshare">Menü bağlantısını gönder</button>`}
 async function copyOrShow(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){const b=$('bkin');if(b){b.value=t;b.focus();b.select()}toast('Kopyalanamadı; kod kutuda, elle kopyala')}}
 let IMP=null;
-function openImp(d){if(!d||d.app!=='hm'||!d.s||typeof d.s!=='object')throw new Error('bu bir Haftalık Mutfak yedeği değil');IMP=d;sheetMode='imp';sheetI=-1;showSheet()}
+function openImp(d){if(!d||d.app!=='hm'||!d.s||typeof d.s!=='object')throw new Error('bu bir Kazan yedeği değil');IMP=d;sheetMode='imp';sheetI=-1;showSheet()}
 function renderImp(){const d=IMP,s=d.s,yed=d.kind==='yedek',n=Array.isArray(s.menu)?new Set(s.menu.map(x=>x.d)).size:0;
   $('sheetc').innerHTML=`<span class="sk">${yed?'Yedek':'Paylaşılan menü'}</span><h2>${yed?'Yedeği geri yükle':'Bu menüyü al'}</h2>
   <div class="row facts"><span>${new Date(d.at||Date.now()).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}</span>${s.people?`<span>${+s.people} kişi</span>`:''}${n?`<span>${n} günlük menü</span>`:''}${s.budget?`<span>${money(+s.budget)} bütçe</span>`:''}${s.loc&&s.loc.label?`<span>${esc(s.loc.label)}</span>`:''}</div>
@@ -1427,12 +1429,12 @@ document.addEventListener('click',async e=>{
   else if(a==='mode'){S.mode=v;renderSettings();regen()}
   else if(a==='plan'){S.plan=v;renderSettings();regen()}
   else if(a==='onb')showOnb();
-  else if(a==='bkfile'){const f=new File([JSON.stringify(bkData())],'haftalik-mutfak-yedek-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});S.bkAt=Date.now();save();
-    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Haftalık Mutfak yedeği'})}else{const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}toast('Yedek hazır. Dosyalar’a ya da kendine gönder.')}catch(err){if(err.name!=='AbortError')toast('Yedek gönderilemedi')}renderBk()}
+  else if(a==='bkfile'){const f=new File([JSON.stringify(bkData())],'kazan-yedek-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});S.bkAt=Date.now();save();
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Kazan yedeği'})}else{const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}toast('Yedek hazır. Dosyalar’a ya da kendine gönder.')}catch(err){if(err.name!=='AbortError')toast('Yedek gönderilemedi')}renderBk()}
   else if(a==='bkcopy'){const c=await pack(bkData());S.bkAt=Date.now();save();renderBk();await copyOrShow(c,'Yedek kodu kopyalandı. Notlar’a ya da WhatsApp’ta kendine yapıştır.')}
   else if(a==='bkload'){const t=$('bkin').value;if(!t.trim()){toast('Önce kodu yapıştır');return}try{openImp(await unpack(t))}catch(err){toast('Kod okunamadı. Tamamını yapıştırdığından emin ol.')}}
   else if(a==='mshare'){const u=SITE+'#al='+await pack(shareData());
-    try{if(navigator.share){await navigator.share({title:'Haftalık menü',text:'Bu haftanın menüsü ve market listesi. Açınca "Menüyü al"a dokun.',url:u})}else await copyOrShow(u,'Bağlantı kopyalandı')}catch(err){if(err.name!=='AbortError')await copyOrShow(u,'Bağlantı kopyalandı')}}
+    try{if(navigator.share){await navigator.share({title:'Kazan · haftalık menü',text:'Bu haftanın menüsü ve market listesi. Açınca "Menüyü al"a dokun.',url:u})}else await copyOrShow(u,'Bağlantı kopyalandı')}catch(err){if(err.name!=='AbortError')await copyOrShow(u,'Bağlantı kopyalandı')}}
   else if(a==='impok')applyImp();
   else if(a==='impno'){IMP=null;closeSheet();try{history.replaceState(null,'',location.pathname+location.search+'#menu')}catch(e){}if(!S.onb&&!S.menu)showOnb()}
   else if(a==='ogps')obGps();
