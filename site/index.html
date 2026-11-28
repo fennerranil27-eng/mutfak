@@ -281,6 +281,20 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
 .drow.dis{opacity:.45}
 .mix{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 4px 12px;font-size:14px;color:var(--mute)}
 .mix b{color:var(--ink)}.mix .mk{font-weight:600;color:var(--ink)}
+.onb{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--sat) + 16px) 20px calc(16px + var(--sab))}
+.obb{flex:1;overflow:auto;padding:12px 0 16px}
+.obb .sk{color:var(--green);font-weight:700;font-size:14px}
+.obb h2{font-family:Archivo,sans-serif;font-size:clamp(26px,7vw,32px);line-height:1.15;margin:8px 0 8px;text-wrap:balance}
+.obb .lead{color:var(--mute);font-size:16px;margin:0 0 20px}
+.obb .lb{margin-top:22px}
+.or{text-align:center;color:var(--mute);margin:14px 0 0;font-size:14px}
+.lpf{display:flex;gap:8px;margin-top:10px}
+.lpf .btn{flex:none;width:52px;padding:0}
+.lpr{display:flex;flex-direction:column;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.lpr button{display:flex;gap:8px;align-items:center;text-align:left;min-height:48px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:var(--bg);font-size:15px;color:var(--ink)}
+.lpr button:last-child{border-bottom:0}
+.osel{display:flex;gap:10px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--chip);font-weight:600}
+.osel small{display:block;color:var(--mute);font-weight:500;font-size:13px}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--sab));z-index:60;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:380px){.ringw{grid-template-columns:minmax(0,1fr)}.ring{margin:0 auto}}
@@ -342,7 +356,8 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
     <div class="ph"><div><h2>Marketler</h2><p>Konuma göre, güncel raf fiyatlarıyla</p></div></div>
     <div class="card loc" style="--i:0">
       <span class="lb">Konum</span><b id="locl"></b>
-      <div class="row" style="margin-top:12px"><button class="btn" data-act="gps">GPS ile bul</button><button class="btn" data-act="homeloc">Piyade, Etimesgut</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn" data-act="gps">Konumumu kullan</button></div>
+      <p class="or">ya da adres ara</p><div id="lpm"></div>
       <span class="lb" style="margin-top:14px">Arama yarıçapı</span><div class="row" id="kms"></div>
       <button class="btn pri wide" data-act="upd" id="updb" style="margin-top:14px">Fiyatları şimdi güncelle</button>
       <p class="stat" id="lstat" aria-live="polite"></p>
@@ -375,6 +390,7 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
       <label class="sw"><input type="checkbox" id="veg"> Etsiz menü</label>
       <label class="sw"><input type="checkbox" id="lo"> Akşamdan kalanı ertesi gün öğle ye <small class="note" style="margin:0">(öğle ve akşam açıkken)</small></label>
       <button type="button" class="btn pri wide" data-act="gen">Yeni menü oluştur</button>
+      <button type="button" class="btn wide" data-act="onb">Kurulumu baştan yap</button>
     </form>
     <div class="card" style="--i:1"><h3>Tercihler</h3><div id="prefs" style="margin-top:10px"></div></div>
     <div class="card" style="--i:2"><h3>Tariflerim</h3><div id="myrec" style="margin-top:6px"></div><button class="btn pri wide" data-act="newrec" style="margin-top:8px">Yeni tarif ekle</button></div>
@@ -401,6 +417,11 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
   <div class="cknav"><button class="btn" data-act="ckp" id="ckprev">Geri</button><button class="btn pri" data-act="ckn" id="cknext">İleri</button></div>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
+<div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-label="Kurulum">
+  <div class="ckdots" id="obdots"></div>
+  <div class="obb" id="obb"></div>
+  <div class="cknav" id="obnav"></div>
+</div>
 
 <div class="gen" id="gen" hidden aria-live="polite">
   <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -704,7 +725,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=x=>x.toLocaleString('tr-TR',{maximumFractionDigits:2});
 const money=x=>'₺'+Math.round(x).toLocaleString('tr-TR');
-const allM=()=>(S.depots&&S.depots.length?S.depots.map(d=>({id:d.id,n:d.n,a:chainName(d.c),km:d.km,m:chainMult(d.c),c:d.c,lat:d.lat,lon:d.lon})):MK).concat(S.custom);
+const nearHome=()=>Math.hypot((S.loc.lat-HOME.lat)*111,(S.loc.lon-HOME.lon)*85)<4;
+const GEN=()=>[...new Set(MK.map(m=>m.c))].map(c=>({id:'gen-'+c,c,n:chainName(c),a:S.loc.label,m:chainMult(c),note:'Fiyatlar tahmini · en yakın şube için Harita'}));
+const allM=()=>(S.depots&&S.depots.length?S.depots.map(d=>({id:d.id,n:d.n,a:chainName(d.c),km:d.km,m:chainMult(d.c),c:d.c,lat:d.lat,lon:d.lon})):nearHome()?MK:GEN()).concat(S.custom);
 const curM=()=>{const a=allM();return a.find(m=>m.id===S.market)||a[0]};
 const home=k=>k in S.pantry?S.pantry[k]:!!I[k].h;
 const myP=()=>S.prices[curM().id]||{};
@@ -891,14 +914,60 @@ async function updateLive(manual){
     if(manual)regen(.6);else{renderAll()}
   }catch(e){busy=false;S.liveFail=Date.now();save();const why=e.name==='AbortError'?'zaman aşımı':(e.name==='TypeError')?'bağlantı reddedildi (site tarayıcıdan ya da Türkiye dışından erişime izin vermiyor olabilir)':e.message;setStatus('Market Fiyatı’na ulaşılamadı: '+why+'. Tahmini fiyatlar kullanılıyor.',true);if(manual)genHide();renderSettings();renderMarkets()}
 }
+async function getPos(){const G=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Geolocation;
+  if(G){try{await G.requestPermissions()}catch(e){}return G.getCurrentPosition({enableHighAccuracy:false,timeout:20000,maximumAge:600000})}
+  return new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{timeout:20000,maximumAge:600000}))}
+// Adres arama (OpenStreetMap Nominatim)
+const geoLabel=(a,dn)=>{a=a||{};const p=[...new Set([a.neighbourhood||a.suburb||a.quarter||a.village,a.town||a.county||a.city_district,a.province||a.state||a.city].filter(Boolean))];return p.length?p.slice(0,3).join(', '):String(dn||'').split(',').slice(0,3).join(',').trim()};
+async function geo(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=tr&limit=6&accept-language=tr&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);
+  const seen=new Set();return (await r.json()).map(o=>({lat:+o.lat,lon:+o.lon,label:geoLabel(o.address,o.display_name)})).filter(o=>o.lat&&o.label&&!seen.has(o.label)&&seen.add(o.label))}
+async function revGeo(lat,lon){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=tr&lat=${lat}&lon=${lon}`,{headers:{Accept:'application/json'}});const o=await r.json();return geoLabel(o.address,o.display_name)}catch(e){return ''}}
 async function gps(){
   setStatus('Konum alınıyor…');
-  try{let pos;const G=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Geolocation;
-    if(G){try{await G.requestPermissions()}catch(e){}pos=await G.getCurrentPosition({enableHighAccuracy:false,timeout:20000,maximumAge:600000})}
-    else pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{timeout:20000,maximumAge:600000}));
-    S.loc={lat:pos.coords.latitude,lon:pos.coords.longitude,label:'GPS konumu · '+new Date().toLocaleDateString('tr-TR')};S.depots=[];save();renderMarkets();await updateLive(true);
+  try{const pos=await getPos();
+    S.loc={lat:pos.coords.latitude,lon:pos.coords.longitude,label:'Konumum'};S.depots=[];S.live=null;save();renderMarkets();renderSettings();refresh();
+    revGeo(S.loc.lat,S.loc.lon).then(l=>{if(l&&S.loc.label==='Konumum'){S.loc.label=l;if(S.live&&S.live.loc==='Konumum')S.live.loc=l;save();renderMarkets()}});
+    await updateLive(true);
   }catch(e){setStatus('Konum alınamadı'+(e&&e.message?': '+e.message:'')+'. Konum iznini kontrol et.',true)}
 }
+// ---- Konum seçici + ilk açılış kurulumu ----
+let LP={q:'',res:[],busy:false,err:''},OB=null;
+function locPickHTML(ctx){return `<form class="lpf" data-ctx="${ctx}"><input class="inp" name="q" value="${esc(LP.q)}" placeholder="Mahalle, ilçe ya da şehir" autocomplete="off" enterkeyhint="search" aria-label="Adres ara"><button class="btn" aria-label="Ara">${ic('search','ic')}</button></form>
+  ${LP.busy?'<p class="note">Aranıyor…</p>':LP.err?`<p class="note">${esc(LP.err)}</p>`:''}
+  ${LP.res.length?`<div class="lpr">${LP.res.map((o,i)=>`<button type="button" data-act="lpick" data-ctx="${ctx}" data-i="${i}">${ic('pin','ic sm')}<span>${esc(o.label)}</span></button>`).join('')}</div>`:''}`}
+function renderLpm(){const el=$('lpm');if(el)el.innerHTML=locPickHTML('m')}
+const rl=ctx=>ctx==='o'?(OB&&renderOnb()):renderLpm();
+const sugB=()=>Math.max(500,Math.round(S.people*((S.meals.k?250:0)+(S.meals.o?750:0)+(S.meals.a?750:0))/250)*250);
+const mealsTxt=()=>['k','o','a'].filter(s=>S.meals[s]).map(s=>SL[s].toLocaleLowerCase('tr-TR')).join(', ');
+function showOnb(){OB={step:0,loc:null,busy:false,re:!!S.menu,snap:{people:S.people,meals:{...S.meals},veg:S.veg,budget:S.budget,plan:S.plan}};LP={q:'',res:[],busy:false,err:''};
+  const o=$('onb');o.hidden=false;document.body.style.overflow='hidden';renderOnb()}
+function hideOnb(){$('onb').hidden=true;document.body.style.overflow='';OB=null}
+function renderOnb(){if(!OB)return;const st=OB.step;
+  $('obdots').innerHTML=[0,1,2].map(i=>`<i class="${i<st?'d':i===st?'c':''}"></i>`).join('');
+  let h='';
+  if(st===0)h=`<span class="sk">Haftalık Mutfak · 1 / 3</span><h2>${OB.re?'':'Hoş geldin! '}Nerede alışveriş yapıyorsun?</h2><p class="lead">Yakındaki marketleri ve raf fiyatlarını bu konuma göre bulacağım.</p>
+    <button type="button" class="btn pri wide" data-act="ogps"${OB.busy?' disabled':''}>${ic('pin','ic')} ${OB.busy?'Konum alınıyor…':'Konumumu kullan'}</button>
+    <p class="or">ya da adres ara</p>${locPickHTML('o')}
+    ${OB.loc?`<div class="osel">${ic('pin','ic')}<span><small>Seçilen konum</small>${esc(OB.loc.label)}</span></div>`:OB.re?`<p class="note">Şu anki konum: ${esc(S.loc.label)}</p>`:''}
+    <p class="note">Konum yalnız market aramak için kullanılır.</p>`;
+  else if(st===1)h=`<span class="sk">2 / 3</span><h2>Kaç kişilik pişiriyorsun?</h2><p class="lead">Miktarlar ve alışveriş listesi buna göre hesaplanır.</p>
+    <div class="step"><button type="button" data-act="oppl" data-v="-1" aria-label="Kişi azalt">−</button><output>${S.people} kişi</output><button type="button" data-act="oppl" data-v="1" aria-label="Kişi artır">+</button></div>
+    <span class="lb">Hangi öğünleri evde yiyorsun?</span><div class="row">${Object.keys(SL).map(s=>`<button type="button" class="chip" data-act="omeal" data-v="${s}" aria-pressed="${!!S.meals[s]}">${SL[s]}</button>`).join('')}</div>
+    <label class="sw" style="margin-top:14px"><input type="checkbox" id="oveg"${S.veg?' checked':''}> Etsiz menü</label>`;
+  else{const sg=sugB();h=`<span class="sk">3 / 3</span><h2>Haftalık market bütçen?</h2><p class="lead">${S.people} kişi, ${mealsTxt()} için önerim: <b>${money(sg)}</b></p>
+    <label class="money"><span>₺</span><input id="obud" type="number" inputmode="numeric" min="100" step="50" value="${S.budget}" aria-label="Haftalık bütçe, lira"></label>
+    <div class="row" style="margin-top:8px">${[...new Set([sg,1000,2000,3000,5000])].sort((a,b)=>a-b).map(v=>`<button type="button" class="chip" data-act="obud" data-v="${v}" aria-pressed="${S.budget===v}">${v.toLocaleString('tr-TR')} ₺</button>`).join('')}</div>
+    <span class="lb">Sofran nasıl olsun?</span><div class="row">${Object.keys(PL).map(k=>`<button type="button" class="chip" data-act="oplan" data-v="${k}" aria-pressed="${S.plan===k}">${PL[k][0]}</button>`).join('')}</div><p class="note">${(PL[S.plan]||PL.klasik)[1]}</p>
+    <p class="note">Hepsini sonra Ayarlar’dan değiştirebilirsin.</p>`}
+  $('obb').innerHTML=h;
+  $('obnav').innerHTML=`<button class="btn" data-act="oback"${st===0&&!OB.re?' style="visibility:hidden"':''}>${st===0?'Vazgeç':'Geri'}</button><button class="btn pri" data-act="onext">${st===2?'Menümü hazırla':st===0&&!OB.loc&&!OB.re?'Şimdilik geç':'İleri'}</button>`;
+}
+async function obGps(){OB.busy=true;LP.err='';renderOnb();
+  try{const pos=await getPos();if(!OB)return;OB.loc={lat:pos.coords.latitude,lon:pos.coords.longitude,label:'Konumum'};OB.busy=false;renderOnb();
+    const l=await revGeo(OB.loc.lat,OB.loc.lon);if(l&&OB&&OB.loc&&OB.loc.label==='Konumum'){OB.loc.label=l;renderOnb()}}
+  catch(e){if(!OB)return;OB.busy=false;LP.err='Konum alınamadı. İzin vermediysen adresle ara.';renderOnb()}}
+async function finishOnb(){const loc=OB.loc;S.onb=1;if(loc){S.loc=loc;S.depots=[];S.live=null}hideOnb();save();renderSettings();renderMarkets();
+  if(loc){await updateLive(true);if(S.liveFail)regen()}else regen()}
 // ---- Arayüz ----
 const DS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 const TABS=['menu','liste','butce','marketler','ayarlar'];
@@ -912,6 +981,8 @@ const ICON={
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
  share:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+ pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'
 };
 const ic=(n,c)=>`<svg class="${c||'ic'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
@@ -930,6 +1001,7 @@ const dayCost=d=>dayItems(d).reduce((s,y)=>s+yCost(y),0);
 const dayKcal=d=>dayItems(d).reduce((s,y)=>s+yNut(y)[0],0);
 const lockKey=x=>x.d+'-'+x.s;
 
+const PL={sade:['Sade','Tek tabak. En ucuz ve en hızlı.'],klasik:['Klasik','Ana yemek, yemekte yoksa pilav gibi bir yan ve salata ya da cacık.'],sofra:['Sofra','Klasik + akşamları çorba, hafta sonu tatlı.']};
 function renderSettings(){
   const bi=$('budget');if(document.activeElement!==bi)bi.value=S.budget;
   $('budchips').innerHTML=[1000,2000,3000,5000].map(v=>`<button type="button" class="chip" data-act="bud" data-v="${v}" aria-pressed="${S.budget===v}">${v.toLocaleString('tr-TR')} ₺</button>`).join('');
@@ -937,7 +1009,6 @@ function renderSettings(){
   $('meals').innerHTML=Object.keys(SL).map(s=>`<button type="button" class="chip" data-act="meal" data-v="${s}" aria-pressed="${!!S.meals[s]}">${SL[s]}</button>`).join('');
   $('modes').innerHTML=[['best','Bütçeye göre en iyisi'],['cheap','En ucuzu']].map(([v,t])=>`<button type="button" class="chip" data-act="mode" data-v="${v}" aria-pressed="${S.mode===v}">${t}</button>`).join('');
   $('market').innerHTML=allM().map(m=>`<option value="${esc(m.id)}"${m.id===curM().id?' selected':''}>${esc(m.n)}${m.km?' · '+nf(m.km)+' km':''}</option>`).join('');
-  const PL={sade:['Sade','Tek tabak. En ucuz ve en hızlı.'],klasik:['Klasik','Ana yemek, yemekte yoksa pilav gibi bir yan ve salata ya da cacık.'],sofra:['Sofra','Klasik + akşamları çorba, hafta sonu tatlı.']};
   $('plans').innerHTML=Object.keys(PL).map(k=>`<button type="button" class="chip" data-act="plan" data-v="${k}" aria-pressed="${S.plan===k}">${PL[k][0]}</button>`).join('');$('plandesc').textContent=(PL[S.plan]||PL.klasik)[1];
   {const d=dz(),n=mainN();$('denge').innerHTML=GRP.map(([g,nm])=>{const dis=S.veg&&'tkf'.includes(g),[a,b]=dRange(g,n,d);
     return `<div class="drow${dis?' dis':''}"><span><b>${nm}</b><small>${dis?'etsiz menü açık':!b?'hiç gelmez':a===b?'haftada '+a:'haftada '+a+'–'+b}</small></span><div class="segw">${LV.map((l,i)=>`<button type="button" class="seg" data-act="denge" data-g="${g}" data-v="${i}" aria-pressed="${d[g]===i}"${dis?' disabled':''}>${l}</button>`).join('')}</div></div>`}).join('')+
@@ -1274,6 +1345,15 @@ document.addEventListener('click',async e=>{
   else if(a==='meal'){const n={...S.meals,[v]:!S.meals[v]};if(Object.values(n).some(Boolean)){S.meals=n;renderSettings();regen()}}
   else if(a==='mode'){S.mode=v;renderSettings();regen()}
   else if(a==='plan'){S.plan=v;renderSettings();regen()}
+  else if(a==='onb')showOnb();
+  else if(a==='ogps')obGps();
+  else if(a==='oppl'){S.people=Math.min(12,Math.max(1,S.people+(+v)));renderOnb()}
+  else if(a==='omeal'){const n={...S.meals,[v]:!S.meals[v]};if(Object.values(n).some(Boolean)){S.meals=n;renderOnb()}}
+  else if(a==='obud'){S.budget=+v;OB.bt=1;renderOnb()}
+  else if(a==='oplan'){S.plan=v;renderOnb()}
+  else if(a==='onext'){if(OB.step<2){OB.step++;if(OB.step===2&&!OB.re&&!OB.bt)S.budget=sugB();LP.res=[];renderOnb();$('obb').scrollTop=0}else finishOnb()}
+  else if(a==='oback'){if(OB.step>0){OB.step--;renderOnb()}else{Object.assign(S,OB.snap);hideOnb()}}
+  else if(a==='lpick'){const o=LP.res[+el.dataset.i];if(!o)return;LP.res=[];LP.err='';if(el.dataset.ctx==='o'){OB.loc={...o};renderOnb()}else{S.loc={...o};S.depots=[];S.live=null;save();renderLpm();renderMarkets();renderSettings();refresh();updateLive(true)}}
   else if(a==='denge'){S.denge=Object.assign({t:2,k:2,f:2,b:2,s:2,h:2},S.denge||{},{[el.dataset.g]:+v});dDirty=true;save();renderSettings()}
   else if(a==='dapply'){regen()}
   else if(a==='ctog'){const k=sheetI+'|'+el.dataset.role;openComp[k]=!openComp[k];renderSheet()}
@@ -1330,6 +1410,8 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='market'){S.market=t.value;S.split=null;regen()}
   else if(t.id==='veg'){S.veg=t.checked;regen()}
+  else if(t.id==='oveg'){S.veg=t.checked}
+  else if(t.id==='obud'){const v=Math.round(+t.value);if(v>=100){S.budget=v;OB.bt=1;renderOnb()}}
   else if(t.id==='lo'){S.lo=t.checked;regen()}
   else if(t.id==='budget'){const v=Math.round(+t.value);if(v>=100&&v!==S.budget){S.budget=v;renderSettings();regen()}}
   else if(t.id==='sk'){$('su').textContent=unitLbl(t.value)}
@@ -1338,13 +1420,20 @@ document.addEventListener('change',e=>{
   else if(t.dataset.k&&t.type==='checkbox'){S.bought[t.dataset.k]=t.checked;save();t.closest('.it').classList.toggle('done',t.checked);renderList()}
   else if(t.dataset.pk){const k=t.dataset.pk,id=curM().id,v=num2(t.value);S.prices[id]=S.prices[id]||{};if(t.value.trim()===''||!(v>0))delete S.prices[id][k];else S.prices[id][k]=v;save();renderTop();renderMenu();renderList();renderBudget()}
 });
+document.addEventListener('submit',async e=>{const f=e.target.closest&&e.target.closest('.lpf');if(!f)return;e.preventDefault();
+  const q=f.q.value.trim(),ctx=f.dataset.ctx;if(q.length<2)return;LP.q=q;LP.busy=true;LP.err='';LP.res=[];rl(ctx);
+  try{LP.res=await geo(q);if(!LP.res.length)LP.err='Sonuç yok. İlçe ve şehir adını da yaz.'}catch(err){LP.err='Arama yapılamadı. İnternet bağlantını kontrol et.'}
+  LP.busy=false;rl(ctx)});
 $('addm').addEventListener('submit',e=>{e.preventDefault();const n=$('mn').value.trim();if(!n)return;const id='c'+Date.now();S.custom.push({id,n,m:+$('ml').value,cu:1});S.market=id;$('mn').value='';location.hash='#menu';regen()});
 window.addEventListener('hashchange',showTab);
 showTab();
 S.confirmFin=false;
 const valid=Array.isArray(S.menu)&&S.menu.length===slots().length&&S.menu.every(x=>RB[x.r]&&SL[x.s]&&S.meals[x.s]&&(x.s==='k'||S.plan==='sade'||x.c));
+renderLpm();
+if(!S.onb&&!S.menu){renderSettings();renderMarkets();showOnb()}else{
 if(valid)renderAll();else{renderSettings();regen()}
 if(!(S.liveFail&&Date.now()-S.liveFail<6*36e5)&&(!S.live||Date.now()-S.live.at>2*864e5||S.live.loc!==S.loc.label))setTimeout(()=>updateLive(false),1500);
+}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
