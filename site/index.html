@@ -1110,9 +1110,9 @@ const atT=(d,hm)=>{const n=new Date(),w=new Date(n.getFullYear(),n.getMonth(),n.
 function ntPlan(){if(!Array.isArray(S.menu)||!S.menu.length)return [];const n=ntS(),out=[],now=Date.now(),ts=prepTasks();
   for(let d=0;d<7;d++){
     const ev=ts.filter(t=>t.d===d&&t.w==='a'),mo=ts.filter(t=>t.d===d&&t.w==='s');
-    if(ev.length)out.push({at:atT(d,n.prep),title:'Bu akşam hazırlık',body:ev.map(t=>t.t).join(' · '),tag:'prep'+d,url:'./#menu'});
-    if(mo.length)out.push({at:atT(d,'09:00'),title:'Bugün öğlene kadar',body:mo.map(t=>t.t).join(' · '),tag:'mo'+d,url:'./#menu'})}
-  if(n.shop){const rows=listData().filter(r=>r.b),tot=rows.reduce((a,r)=>a+r.b.c,0);out.push({at:atT(n.shop-1,n.shopT),title:'Market günü',body:`${rows.length} kalem · ≈ ${money(tot)}. Liste hazır.`,tag:'shop',url:'./#liste'})}
+    if(ev.length)out.push({at:atT(d,n.prep),title:'Yarın için hazırlık',body:ev.map(t=>`${t.t} (${t.fn})`).join('\n'),tag:'prep'+d,url:'./#menu'});
+    if(mo.length)out.push({at:atT(d,'09:00'),title:'Öğlene kadar pişir',body:mo.map(t=>t.fn+' akşama kadar soğumalı.').join('\n'),tag:'mo'+d,url:'./#menu'})}
+  if(n.shop){const rows=listData().filter(r=>r.b),tot=rows.reduce((a,r)=>a+r.b.c,0);out.push({at:atT(n.shop-1,n.shopT),title:'Bugün market günü',body:`${rows.length} kalem, yaklaşık ${money(tot)}. Liste uygulamada hazır.`,tag:'shop',url:'./#liste'})}
   return out.filter(i=>i.at>now+60000).sort((a,b)=>a.at-b.at)}
 let ntT=0,ntBusy=false;
 async function ntSync(force){const n=ntS();if(!n.on||ntBusy)return;const items=ntPlan(),h=JSON.stringify(items);if(!force&&h===n.h)return;ntBusy=true;
@@ -1131,7 +1131,9 @@ async function ntEnable(){const n=ntS(),sp=ntSupport();
   catch(e){n.on=false;save();renderNt();toast(e.message==='izin'?'Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.':'Bildirimler açılamadı')}}
 async function ntDisable(){const n=ntS();n.on=false;n.h='';save();renderNt();
   try{if(ntSupport()==='native'){const L=LN(),p=await L.getPending();if(p.notifications.length)await L.cancel({notifications:p.notifications.map(x=>({id:x.id}))})}else if(SRV)await api('/push/'+n.id,{method:'DELETE'})}catch(e){}}
-async function ntTest(){try{if(ntSupport()==='native'){await LN().schedule({notifications:[{id:999,title:'Kazan',body:'Bildirimler açık. Hatırlatmalar böyle gelecek.',schedule:{at:new Date(Date.now()+3000)}}]})}else await api('/push/'+ntS().id+'/test',{method:'POST'});toast('Deneme bildirimi gönderildi')}catch(e){toast('Gönderilemedi')}}
+async function ntTest(){const nx=ntPlan()[0],m=nx?{title:nx.title,body:nx.body,url:nx.url}:{title:'Bildirimler açık',body:'Akşam hazırlıkları ve market günü buradan hatırlatılacak.'};
+  try{if(ntSupport()==='native'){await LN().schedule({notifications:[{id:999,title:m.title,body:m.body,schedule:{at:new Date(Date.now()+3000)},extra:{url:m.url||'./#menu'}}]})}else await api('/push/'+ntS().id+'/test',{method:'POST',body:JSON.stringify(m)});
+    toast(nx?'Sıradaki hatırlatmanın örneği gönderildi':'Deneme bildirimi gönderildi')}catch(e){toast('Gönderilemedi')}}
 function renderNt(){const el=$('nt');if(!el)return;const sp=ntSupport(),n=ntS();
   if(!sp){$('ntc').hidden=true;return}$('ntc').hidden=false;
   if(sp==='ios-tab'){el.innerHTML='<p class="note" style="margin:0">iPhone’da bildirim için uygulamayı Safari’den değil, ana ekrandaki Kazan simgesinden aç.</p>';return}
@@ -1140,7 +1142,7 @@ function renderNt(){const el=$('nt');if(!el)return;const sp=ntSupport(),n=ntS();
    ${n.on?`<span class="lb" style="margin-top:14px">Akşam hazırlık saati</span><div class="row">${['19:00','20:00','21:00','22:00'].map(t=>`<button type="button" class="chip" data-act="ntprep" data-v="${t}" aria-pressed="${n.prep===t}">${t}</button>`).join('')}</div>
    <span class="lb" style="margin-top:14px">Market günü hatırlatması · ${n.shopT}</span><div class="row"><button type="button" class="chip" data-act="ntshop" data-v="0" aria-pressed="${!n.shop}">Yok</button>${DS.map((d,i)=>`<button type="button" class="chip" data-act="ntshop" data-v="${i+1}" aria-pressed="${n.shop===i+1}">${d}</button>`).join('')}</div>
    <p class="note" style="margin:12px 0 0">${nx?`Sıradaki: ${new Date(nx.at).toLocaleString('tr-TR',{weekday:'long',hour:'2-digit',minute:'2-digit'})} · ${esc(nx.title)}`:'Bu hafta için bekleyen hatırlatma yok.'}</p>
-   <button type="button" class="btn" data-act="nttest" style="margin-top:10px">Deneme bildirimi gönder</button>`:'<p class="note" style="margin:6px 0 0">Akşam ıslatma ve çözdürme işleri ile market günü için telefona bildirim gelir.</p>'}`}
+   <button type="button" class="btn" data-act="nttest" style="margin-top:10px">Örnek bildirim gönder</button>`:'<p class="note" style="margin:6px 0 0">Akşam ıslatma ve çözdürme işleri ile market günü için telefona bildirim gelir.</p>'}`}
 // Ortak liste
 let roomPend=new Set(),roomHash='',roomT=0,roomPoll=0;
 const roomData=()=>shareData().s;
