@@ -31,7 +31,7 @@
 --red:#e5442a;--grad:linear-gradient(160deg,#ff6a48,#d9381e);--accent:light-dark(#c7361d,#ff7a5c);--rtint:light-dark(#fde1da,rgba(255,90,60,.17));
 --amber:light-dark(#9a6a10,#ffb547);--atint:light-dark(rgba(255,241,214,.85),rgba(255,181,71,.1));--aline:light-dark(rgba(242,177,58,.45),rgba(255,181,71,.3));
 --green:light-dark(#23794a,#5fd197);--gtint:light-dark(#dcf2e4,rgba(79,196,138,.15));
---est:light-dark(#cfc6bb,#4a4a53);--data:light-dark(#2f8f5b,#4fc48a);--data2:light-dark(#1b6640,#a3e6c2);
+--est:light-dark(#d3cabf,#4a4a53);--viz:light-dark(#c98008,#ffb547);--vizd:light-dark(#efd29c,rgba(255,181,71,.3));--data:light-dark(#2f8f5b,#4fc48a);--data2:light-dark(#1b6640,#a3e6c2);
 --sh:light-dark(rgba(23,20,15,.05),rgba(0,0,0,0));--sh2:light-dark(rgba(60,40,20,.06),rgba(0,0,0,.18));
 --sat:max(var(--safe-area-inset-top,0px),env(safe-area-inset-top,0px));--sab:max(var(--safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -48,12 +48,14 @@ button{cursor:pointer}
 .tb h1{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.3px}
 .tb h1 .lt{width:42px;height:42px;border-radius:13px;background:var(--grad);display:grid;place-items:center;flex:none;box-shadow:0 6px 20px rgba(255,90,60,.42)}
 .tb h1 .lg{width:28px;height:24px}
-.tb h1 small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);letter-spacing:0}
+.tb h1{min-width:0}.tb h1>span:last-child{min-width:0}
+.tb h1 small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tba{display:flex;gap:8px}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--gline);background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--ink);display:grid;place-items:center;flex:none}
 .ib svg{width:20px;height:20px}
 .ibt{width:auto;border-radius:999px;padding:0 14px 0 12px;display:flex;align-items:center;gap:6px;font:600 14px Inter,sans-serif}
 .ibt svg{width:19px;height:19px}
+@media(max-width:359px){.ibt span{display:none}.ibt{width:44px;padding:0;justify-content:center}.tb h1{font-size:20px}}
 .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 body:not([data-tab=menu]) .bento{display:none}
 .bt{border-radius:22px;padding:14px;background:var(--glass);border:1px solid var(--gline);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 1px 2px var(--sh);display:flex;flex-direction:column;gap:3px;color:inherit;text-decoration:none}
@@ -86,7 +88,7 @@ body.enter .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-del
 .lb{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .segw{display:flex;background:var(--chip);border-radius:999px;padding:3px}
-.seg{border:0;background:none;border-radius:999px;min-height:38px;padding:0 14px;font-weight:600;font-size:14px;color:var(--mute)}
+.seg{border:0;background:none;border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px;color:var(--mute)}
 .seg[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-weight:500;font-size:15px;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--app);border-color:var(--ink)}
@@ -102,6 +104,7 @@ body.enter .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-del
 .dstrip button span{font-size:11px;color:var(--mute)}
 .dstrip button b{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;line-height:1.1}
 .dstrip button i{width:5px;height:5px;border-radius:50%;background:var(--amber);margin-top:1px}
+.dstrip button:disabled{opacity:.4}
 .dstrip button.now{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(255,90,60,.38)}
 .dstrip button.now span{color:#ffe0d7}.dstrip button.now i{background:#fff}
 .day{padding:8px;border-radius:26px;scroll-margin-top:calc(var(--sat) + 12px)}
@@ -136,13 +139,19 @@ body.enter .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-del
 .cal button{border:0;background:var(--sub);border-radius:14px;padding:8px;font-size:13px;line-height:1.25;text-align:left;min-height:66px;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .cal button.now{background:var(--rtint)}
 .rcpt{position:relative}
+.rbar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin:2px 0 14px}
+.rbar i{display:block;height:100%;width:0;border-radius:99px;background:var(--data);transition:width .4s}
+.rbar.full i{background:var(--green)}
 .rcpt .big{letter-spacing:-1px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:34px;line-height:1.1}
 .rcpt p{margin:4px 0 12px;color:var(--mute);font-size:14px}
-.grp h3{font-size:15px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.grp h3{font-size:15px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:2px;display:flex;align-items:center;gap:10px}
+.card.grp h3 small{margin-left:auto;color:var(--mute);font:600 14px 'Space Grotesk',sans-serif;white-space:nowrap}
+.gi{width:32px;height:32px;border-radius:11px;background:var(--chip);display:grid;place-items:center;color:var(--ink2);flex:none}.gi svg{width:18px;height:18px}
 .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto 40px;gap:0 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .it:last-child{border-bottom:0}
 .it input{width:24px;height:24px;accent-color:var(--green)}
 .it .nm{font-weight:600}
+.it.x{grid-template-columns:minmax(0,1fr) auto}
 .it small{display:block;color:var(--mute);font-size:13px;font-weight:400}
 .it .pr{text-align:right;white-space:nowrap}
 .it .pr b{display:block}
@@ -154,10 +163,11 @@ textarea{width:100%;min-height:160px;margin-top:12px;border:1px solid var(--line
 .ringw{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center}
 .ring{position:relative;width:132px;height:132px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:12}
+.ring circle{fill:none;stroke-width:11}
 .ring .trk{stroke:var(--chip)}
 .ring .val{stroke:var(--data);stroke-linecap:round;transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1)}
-.ring .val.over{stroke:var(--accent)}
+.ring .val.warn{stroke:var(--viz)}.ring .val.over{stroke:var(--accent)}
+.ring .c small.rw{color:var(--amber);font-weight:600}.ring .c small.ro{color:var(--accent);font-weight:600}
 .ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring .c b{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;line-height:1}
 .ring .c small{color:var(--mute);font-size:13px}
@@ -165,18 +175,19 @@ textarea{width:100%;min-height:160px;margin-top:12px;border:1px solid var(--line
 .rl:first-child{border-top:0}
 .rl b{white-space:nowrap}
 .hb{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;font-size:14px}
-.hb .tr{height:12px;background:var(--chip);border-radius:6px;overflow:hidden}
-.hb .tr i{display:block;height:100%;background:var(--data);border-radius:0 4px 4px 0;transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.hb .tr{height:10px;background:var(--chip);border-radius:99px;overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--viz);border-radius:99px;transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
 .hb b{white-space:nowrap;text-align:right;font-weight:600}
 .hb b small{color:var(--mute);font-weight:500}
 @keyframes grow{from{transform:scaleX(0)}}
-.plot{position:relative;height:150px;margin-top:26px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;border-bottom:1px solid var(--line)}
-.plot button{height:100%;border:0;background:none;padding:0;display:flex;align-items:flex-end}
-.plot .b{display:block;width:100%;background:var(--data);border-radius:4px 4px 0 0;min-height:3px;transform-origin:bottom;animation:growy .7s cubic-bezier(.2,.8,.2,1) both}
-.plot button[aria-pressed=true] .b{background:var(--data2)}
+.plot{position:relative;height:150px;margin-top:34px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;border-bottom:1px solid var(--line)}
+.plot button{height:100%;border:0;background:none;padding:0;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.plot .b{display:block;width:64%;max-width:30px;background:var(--vizd);border-radius:8px 8px 3px 3px;min-height:3px;transform-origin:bottom;animation:growy .7s cubic-bezier(.2,.8,.2,1) both}
+.plot button[aria-pressed=true] .b{background:var(--viz);box-shadow:0 4px 14px light-dark(rgba(201,128,8,.25),rgba(255,181,71,.3))}
+.plot .vl{position:absolute;left:50%;transform:translateX(-50%);font:600 12px 'Space Grotesk',sans-serif;white-space:nowrap;color:var(--ink);pointer-events:none}
 @keyframes growy{from{transform:scaleY(0)}}
-.avg{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mute);pointer-events:none}
-.avg span{position:absolute;right:0;top:-20px;font-size:12px;color:var(--mute);background:none;padding:0 4px}
+.avg{position:absolute;left:0;right:0;border-top:1.5px dashed light-dark(rgba(23,20,15,.35),rgba(255,255,255,.35));pointer-events:none;z-index:1}
+.avg span{position:absolute;right:0;top:-11px;font-size:11.5px;line-height:18px;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 8px}
 .xl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;color:var(--mute);margin-top:6px}
 .xl .on{color:var(--ink);font-weight:700}
 .dsel{margin:12px 0 0;font-size:14px;color:var(--mute)}
@@ -215,8 +226,8 @@ select{min-height:46px;border:1px solid var(--line);border-radius:14px;padding:0
 .mk{display:flex;align-items:center;gap:2px;border-top:1px solid var(--line)}
 .mkp{flex:1;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:12px 0;color:inherit;font:inherit;min-height:56px}
 .mkp .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--est)}
-.mk.on .rd{border-color:var(--green);background:var(--green);box-shadow:inset 0 0 0 3.5px light-dark(#fff,#1d1e23)}
-.mk.on b{color:var(--green)}
+.mk.on .rd{border-color:var(--red);background:var(--red);box-shadow:inset 0 0 0 3.5px light-dark(#fff,#1d1e23)}
+.mk.on{background:var(--rtint);border-radius:18px;margin:2px -10px;padding:0 10px;border-top-color:transparent}.mk.on+.mk{border-top-color:transparent}
 .ib3{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;border-radius:12px;color:var(--mute)}
 .ib3:active{background:var(--chip)}
 .mk:first-child{border-top:0}
@@ -235,7 +246,7 @@ select{min-height:46px;border:1px solid var(--line);border-radius:14px;padding:0
 .tabbar a[aria-current=page] span{display:inline}
 .tabbar a[aria-current=page] svg{width:20px;height:20px}
 @media(max-width:370px){.tabbar{gap:2px;padding:0 6px}.tabbar a{min-width:44px;padding:0 10px}.tabbar a[aria-current=page]{padding:0 12px 0 11px}}
-.sbar{position:fixed;top:0;left:0;right:0;height:var(--sat);z-index:35;background:light-dark(#17140f,rgba(12,13,17,.82));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
+.sbar{position:fixed;top:0;left:0;right:0;height:var(--sat);z-index:55;background:light-dark(#17140f,rgba(12,13,17,.82));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
 body.busy .tabbar{opacity:0;pointer-events:none}
 .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,8,12,.5);opacity:0;transition:opacity .25s}
 .sheet.on{opacity:1}
@@ -281,12 +292,12 @@ em.dsc{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:va
 .cal button small{display:block;font-size:11.5px;font-weight:600;color:var(--green)}
 .split{margin-top:14px;padding:12px;border-radius:18px;background:var(--sub);display:grid;gap:6px}
 .split span{font-size:14px;color:var(--mute)}
-.hb.cm{grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto}
+.hb.cm{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;font-size:14px;opacity:1;margin-top:0}
 .hb.cm span small{display:block;color:var(--mute);font-size:12px}
 .hb.cur>span:first-child{font-weight:700}
-.frow{display:grid;grid-template-columns:minmax(0,1fr) 78px 44px 40px;gap:8px;align-items:center;margin-bottom:8px}
-.frow.add{grid-template-columns:minmax(0,1fr) 78px 44px auto;margin-top:6px}
-.frow select,.frow input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--field);font-size:16px;width:100%}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(28px,auto) 40px;gap:8px;align-items:center;margin-bottom:8px}
+.frow.add{grid-template-columns:minmax(0,1fr) minmax(28px,auto) auto;margin-top:6px}.frow.add select{grid-column:1/-1}
+.frow select,.frow input{min-height:44px;border:1px solid var(--line);border-radius:14px;padding:0 8px;background:var(--field);font-size:16px;width:100%}
 .frow .u{font-size:13px;color:var(--mute)}
 .frow .sn{font-weight:600}
 .ib2{width:40px;height:40px;border:0;border-radius:10px;background:var(--chip);display:grid;place-items:center;color:var(--mute)}
@@ -295,12 +306,13 @@ textarea.inp{min-height:120px;font:16px/1.5 Inter,sans-serif}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .swt{width:12px;height:12px;border-radius:3px;display:inline-block}
-i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
+i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--viz)}
 .plot.hp{height:130px;margin-top:14px}
 .plot.hp button{gap:3px;justify-content:center}
 .plot.hp .b{width:42%;max-width:22px}
-.plot.hp .b.real{background:var(--data)}
-.plot.hp button[aria-pressed=true] .b.real{background:var(--data2)}
+.plot.hp .b.real{background:var(--viz)}
+.plot.hp button[aria-pressed=false] .b{opacity:.5}
+.plot.hp .b{box-shadow:none!important}
 .cook{position:fixed;inset:0;z-index:40;background:var(--app);display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) 20px calc(16px + var(--sab));opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s}
 .cook.on{opacity:1;transform:none}
 .cktop{display:flex;align-items:center;gap:12px}
@@ -325,7 +337,7 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
 .tipbox b{display:block;font-size:14px;color:var(--amber)}
 .tipbox p{margin:4px 0 0;font-size:15px}
 .tipbox.sv b{color:var(--green)}
-.cm{display:block;font-size:13px;color:var(--ink);opacity:.8;font-weight:500;margin-top:2px}
+.cm:not(.hb){display:block;font-size:13px;color:var(--ink);opacity:.8;font-weight:500;margin-top:2px}
 .cal button small.pl{display:inline;color:var(--mute);margin-left:4px}
 .sofra{margin:16px 0 4px;padding:14px;border-radius:20px;background:var(--sub)}
 .sofra h4{margin:0 0 6px}
@@ -410,7 +422,7 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
 .wr small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .wr .row{flex:none;flex-wrap:nowrap;gap:2px}
 .put{margin:14px 0 4px;padding:14px;border-radius:20px;background:var(--sub)}
-.toast{position:fixed;left:50%;bottom:calc(96px + var(--sab));z-index:60;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--sab));z-index:60;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:380px){.ringw{grid-template-columns:minmax(0,1fr)}.ring{margin:0 auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -421,10 +433,10 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
 <header class="top">
   <div class="tb">
     <h1><span class="lt"><svg class="lg" viewBox="8 16 84 70" aria-hidden="true"><g fill="none" stroke="#fff4e6" stroke-width="5" stroke-linecap="round"><path d="M36 37C32 32 40 28 36 21"/><path d="M50 37C46 32 54 28 50 21"/><path d="M64 37C60 32 68 28 64 21"/></g><rect x="16" y="43" width="68" height="8" rx="4" fill="#fff4e6"/><path d="M20 50H80V64C80 74.5 72 82 61.5 82H38.5C28 82 20 74.5 20 64Z" fill="#fff4e6"/><rect x="9" y="56" width="9" height="5.5" rx="2.75" fill="#fff4e6"/><rect x="82" y="56" width="9" height="5.5" rx="2.75" fill="#fff4e6"/><g fill="#cf3a22"><circle cx="29" cy="64" r="3.2"/><circle cx="36" cy="64" r="3.2"/><circle cx="43" cy="64" r="3.2"/><circle cx="50" cy="64" r="3.2"/><circle cx="57" cy="64" r="3.2"/><circle cx="64" cy="64" r="3.2"/></g><circle cx="71" cy="64" r="3.2" fill="#f2b13a"/></svg></span><span><small id="tdate"></small>Kazan</span></h1>
-    <div class="tba"><button class="ib ibt" data-act="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Tarifler</button><button class="ib" data-act="gen" aria-label="Yeni menü oluştur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+    <div class="tba"><button class="ib ibt" data-act="lib" aria-label="Tarifler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>Tarifler</span></button><button class="ib" data-act="gen" aria-label="Yeni menü oluştur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
   </div>
   <div class="bento">
-    <a class="bt bud" href="#butce" aria-label="Bütçe ayrıntıları"><span class="ey">Bu hafta</span><div><span class="big" id="tot">₺0</span><span class="of" id="of"></span></div><div class="meter" id="meter"><i id="bar"></i></div></a>
+    <a class="bt bud" href="#butce" aria-label="Bütçe ayrıntıları"><span class="ey">Haftalık fiş</span><div><span class="big" id="tot">₺0</span><span class="of" id="of"></span></div><div class="meter" id="meter"><i id="bar"></i></div></a>
     <div class="bt" id="lefts"><span class="k" id="leftk">Kalan</span><b id="left"></b><small id="chip"></small></div>
     <div class="bt"><span class="k">Denge</span><div class="dbar" id="dbar"></div><small class="dtx" id="dtx"></small></div>
   </div>
@@ -444,6 +456,7 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
       <div class="lb" id="lmk"></div>
       <div class="big" id="ltot"></div>
       <p id="lsum"></p>
+      <div class="rbar" id="lbar" aria-hidden="true"><i></i></div>
       <div class="row"><button class="btn ok" data-act="share" id="sharebtn">Paylaş</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a><button class="btn" data-act="copy">Kopyala</button><button class="btn" data-act="clear" id="clrb">İşaretleri temizle</button></div>
       <textarea id="copybox" readonly hidden aria-label="Kopyalanacak liste"></textarea>
     </div>
@@ -507,7 +520,7 @@ i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--data)}
       <div><span class="lb">Öncelik</span><div class="row" id="modes"></div></div>
       <details class="dz"><summary><span><span class="lb">Haftalık denge</span><b id="dsum"></b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><p class="note" style="margin:8px 0 4px">Ana yemeklerde her tür haftada kaç kez gelsin.</p><div id="denge"></div></details>
       <label class="sw"><input type="checkbox" id="veg"> Etsiz menü</label>
-      <label class="sw"><input type="checkbox" id="lo"> Akşamdan kalanı ertesi gün öğle ye</label>
+      <label class="sw"><input type="checkbox" id="lo"> Akşamdan kalanı ertesi gün öğlen ye</label>
       <button type="button" class="btn pri wide" data-act="gen">Yeni menü oluştur</button>
     </div>
     <div class="card" id="ntc" style="--i:2"><h3>Hatırlatmalar</h3><div id="nt" style="margin-top:6px"></div></div>
@@ -1366,6 +1379,13 @@ const ICON={
  pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
  search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+ leaf:'<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l7-7"/>',
+ fish:'<path d="M3 12c3-4 7-6 11-6 3 0 5 2 7 6-2 4-4 6-7 6-4 0-8-2-11-6z"/><path d="M16 11.5h.01"/>',
+ milk:'<path d="M9 3h6M10 3v3L8 9v11a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V9l-2-3V3"/><path d="M8 13h8"/>',
+ jar:'<rect x="6" y="8" width="12" height="13" rx="2.5"/><path d="M8 4h8v4H8zM9.5 13h5"/>',
+ bread:'<path d="M5 11a4 4 0 0 1 2-7h10a4 4 0 0 1 2 7v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ snow:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
  bowl:'<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 7.5c0-1.2 1.2-1.6 1.2-3M13.5 7.5c0-1.2 1.2-1.6 1.2-3"/>'
@@ -1449,9 +1469,9 @@ function prepTodayHTML(){const ts=prepTasks().filter(t=>t.d===todayIdx);if(!ts.l
   return `<div class="card prep"><h3>${ic('timer','ic')} Bugünün hazırlığı</h3>${ts.map(t=>prepRow(t,todayIdx,true)).join('')}</div>`}
 function freezeHTML(){const m={};for(const x of S.menu||[]){const r=RB[x.r];if(!r||x.d<2||r.t!=='y')continue;for(const dr of [r].concat(compList(x).map(c=>c.r)))for(const [k] of dr.i)if(I[k].s===1&&I[k].f&&(m[k]==null||x.d<m[k]))m[k]=x.d}
   const ks=Object.keys(m);if(!ks.length)return '';
-  return `<div class="card grp"><h3>Eve gelince</h3><p class="note" style="margin:0 0 6px">Çarşamba ve sonrasında pişecek etleri porsiyonlayıp dondur. Önceki akşam buzdolabına alırsın; menüde hatırlatılır.</p>${ks.map(k=>`<div class="it"><span></span><span class="nm">${I[k].n}<small>${DAYS[m[k]]} için</small></span><span class="tag">dondur</span></div>`).join('')}</div>`}
+  return `<div class="card grp"><h3>Eve gelince</h3><p class="note" style="margin:0 0 6px">Çarşamba ve sonrasında pişecek etleri porsiyonlayıp dondur. Önceki akşam buzdolabına alırsın; menüde hatırlatılır.</p>${ks.map(k=>`<div class="it x"><span class="nm">${I[k].n}<small>${DAYS[m[k]]} için</small></span><span class="tag">dondur</span></div>`).join('')}</div>`}
 function mixC(){const c={};for(const x of S.menu||[]){const r=RB[x.r];if(!r||r.t!=='y')continue;for(const [g] of GRP)if(r.gm&GBIT[g])c[g]=(c[g]||0)+1}return GRP.filter(([g])=>c[g]).map(([g,,sn])=>[sn,c[g]])}
-const MI={k:'sun',o:'bowl',a:'moon'};
+const MI={k:'sun',o:'bowl',a:'moon'},SI=['leaf','fish','milk','jar','bread','drop','snow'];
 function stripHTML(){const t=new Date();let h='<div class="dstrip" aria-label="Günler">';
   for(let d=0;d<7;d++){const dt=new Date(t);dt.setDate(t.getDate()+d-todayIdx);const pr=PT.some(x=>x.d===d),has=dayItems(d).length;
     h+=`<button type="button" data-act="jump" data-d="${d}"${d===todayIdx?' class="now"':''} aria-label="${DAYS[d]}${pr?', hazırlık var':''}"${has?'':' disabled'}><span>${DS[d]}</span><b>${dt.getDate()}</b>${pr?'<i></i>':''}</button>`}
@@ -1549,16 +1569,17 @@ function renderList(){
   $('lmk').textContent=(sp?sp[0].n+' + '+sp[1].n:curM().n)+' · tahmini fiş';
   $('ltot').textContent=money(tot);
   $('lsum').textContent=`${buyR.length} kalem · ${done} alındı · miktarlar paket ve tartıya yuvarlandı`;
+  $('lbar').firstChild.style.width=(buyR.length?done/buyR.length*100:0).toFixed(1)+'%';$('lbar').classList.toggle('full',!!buyR.length&&done===buyR.length);
   $('wa').href='https://wa.me/?text='+encodeURIComponent(shareText());
   $('sharebtn').hidden=!navigator.share;$('wa').hidden=!!navigator.share;$('clrb').hidden=!done;
   renderCompare();
   let h='',n=3;
   if(sp){for(const m of sp){const g=buyR.filter(r=>r.b.m.id===m.id);if(!g.length)continue;
       h+=`<div class="card grp" style="--i:${n++}"><h3>${esc(m.n)} <small>${money(g.reduce((s,r)=>s+r.b.c,0))}</small></h3>${g.map(itemRow).join('')}</div>`}}
-  else SEC.forEach((sec,si)=>{const g=buyR.filter(r=>I[r.k].s===si);if(!g.length)return;h+=`<div class="card grp" style="--i:${n++}"><h3>${sec}</h3>${g.map(itemRow).join('')}</div>`});
+  else SEC.forEach((sec,si)=>{const g=buyR.filter(r=>I[r.k].s===si);if(!g.length)return;h+=`<div class="card grp" style="--i:${n++}"><h3><span class="gi">${ic(SI[si],'gis')}</span>${sec}<small>${money(g.reduce((s,r)=>s+r.b.c,0))}</small></h3>${g.map(itemRow).join('')}</div>`});
   h+=freezeHTML();
-  if(stockR.length)h+=`<div class="card grp" style="--i:${n++}"><h3>Dolaptan kullanılacak</h3>${stockR.map(r=>`<div class="it"><span></span><span class="nm">${I[r.k].n}<small>gereken ${needTxt(r.k,r.q)} · dolapta var</small></span><span class="tag live">alma</span></div>`).join('')}</div>`;
-  if(hm.length)h+=`<div class="card grp" style="--i:${n++}"><h3>Evde olanlar</h3>${hm.map(r=>`<div class="it"><span></span><span class="nm">${I[r.k].n}<small>gereken ${needTxt(r.k,r.q)}</small></span><button class="lnk" data-act="home" data-k="${r.k}">Listeye ekle</button></div>`).join('')}</div>`;
+  if(stockR.length)h+=`<div class="card grp" style="--i:${n++}"><h3>Dolaptan kullanılacak</h3>${stockR.map(r=>`<div class="it x"><span class="nm">${I[r.k].n}<small>gereken ${needTxt(r.k,r.q)} · dolapta var</small></span><span class="tag live">alma</span></div>`).join('')}</div>`;
+  if(hm.length)h+=`<div class="card grp" style="--i:${n++}"><h3>Evde olanlar</h3>${hm.map(r=>`<div class="it x"><span class="nm">${I[r.k].n}<small>gereken ${needTxt(r.k,r.q)}</small></span><button class="lnk" data-act="home" data-k="${r.k}">Listeye ekle</button></div>`).join('')}</div>`;
   $('list').innerHTML=h;
   renderStock();
 }
@@ -1593,8 +1614,8 @@ function hbars(items,total,fmt){
 function renderBudget(){
   const c=cost(S.menu),b=S.budget,rows=listData(),buyR=rows.filter(r=>r.b);
   const used=buyR.reduce((s,r)=>s+unitCost(r.k,r.n),0);
-  const Rr=52,C=2*Math.PI*Rr,f=Math.min(1,c/b);
-  $('ring').innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${Rr}" class="trk"/><circle cx="60" cy="60" r="${Rr}" class="val${c>b?' over':''}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}"/></svg><div class="c"><b>%${Math.round(c/b*100)}</b><small>${c>b?'bütçe aşıldı':'bütçe'}</small></div>`;
+  const Rr=52,C=2*Math.PI*Rr,f=Math.min(1,c/b),rs=c>b?' over':c/b>=.92?' warn':'';
+  $('ring').innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${Rr}" class="trk"/><circle cx="60" cy="60" r="${Rr}" class="val${rs}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}"/></svg><div class="c"><b>%${Math.round(c/b*100)}</b><small class="${c>b?'ro':rs?'rw':''}">${c>b?'bütçe aşıldı':rs?'sınıra yakın':'bütçe'}</small></div>`;
   const meals=[...Array(7)].reduce((s,_,d)=>s+dayItems(d).length,0)||1;
   $('bfacts').innerHTML=[['Tahmini fiş',money(c)],['Bütçe',money(b)],[c<=b?'Kalan':'Aşım',money(Math.abs(b-c))],['Kişi başı günlük',money(c/S.people/7)],['Kişi başı öğün',money(c/S.people/meals)]].map(([a,v])=>`<div class="rl"><span>${a}</span><b>${v}</b></div>`).join('');
   $('bleft').textContent=c-used>1?`Paketlerden artan malzeme yaklaşık ${money(c-used)} değerinde. Haftayı bitirince dolaba geçer.`:'';
@@ -1604,7 +1625,7 @@ function renderBudget(){
   const dm=Math.max(...days.map(x=>x.v),1),avg=days.reduce((s,x)=>s+x.v,0)/7;
   if(selDay==null||!days[selDay])selDay=days.reduce((a,x)=>x.v>days[a].v?x.d:a,0);
   const sd=days[selDay];
-  $('bdays').innerHTML=`<div class="plot">${days.map(x=>`<button data-act="day" data-v="${x.d}" aria-pressed="${x.d===selDay}" aria-label="${DAYS[x.d]}: ${money(x.v)}"><span class="b" style="height:${(x.v/dm*100).toFixed(1)}%;animation-delay:${x.d*40}ms"></span></button>`).join('')}<div class="avg" style="bottom:${(avg/dm*100).toFixed(1)}%"><span>ort. ${money(avg)}</span></div></div>
+  $('bdays').innerHTML=`<div class="plot">${days.map(x=>`<button data-act="day" data-v="${x.d}" aria-pressed="${x.d===selDay}" aria-label="${DAYS[x.d]}: ${money(x.v)}"><span class="b" style="height:${(x.v/dm*100).toFixed(1)}%;animation-delay:${x.d*40}ms"></span>${x.d===selDay?`<span class="vl" style="bottom:calc(${(x.v/dm*100).toFixed(1)}% + 4px)">${money(x.v)}</span>`:''}</button>`).join('')}<div class="avg" style="bottom:${(avg/dm*100).toFixed(1)}%"><span>ort. ${money(avg)}</span></div></div>
     <div class="xl">${DS.map((n,i)=>`<span${i===selDay?' class="on"':''}>${n}</span>`).join('')}</div>
     <p class="dsel"><b>${DAYS[selDay]} · ≈ ${money(sd.v)}</b><br>${sd.it.map(y=>esc(y.r.n)+(y.lo?' (dünden)':'')).join(' · ')}</p>`;
   $('bdayt').innerHTML=`<thead><tr><th>Gün</th><th>Yemekler</th><th class="n">Değer</th></tr></thead><tbody>${days.map(x=>`<tr><td>${DAYS[x.d]}</td><td>${x.it.map(y=>esc(y.r.n)).join(', ')}</td><td class="n">${money(x.v)}</td></tr>`).join('')}</tbody>`;
