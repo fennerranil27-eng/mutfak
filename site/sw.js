@@ -1,5 +1,5 @@
 // Kazan: uygulama dosyalarını önbelleğe alır, internetsiz açılır.
-const V = 'mutfak-v23';
+const V = 'mutfak-v24';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   // Önce ağ (güncel sürüm), olmazsa önbellek
   e.respondWith(
-    fetch(e.request).then(r => { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); return r; })
+    fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); } return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
   );
 });
