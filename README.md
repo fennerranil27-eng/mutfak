@@ -8,3 +8,13 @@ iPhone: Safari'de aç → Paylaş → **Ana Ekrana Ekle**.
 
 - Yakın marketler ve güncel fiyatlar [Market Fiyatı](https://marketfiyati.org.tr)'ndan (TÜBİTAK) çekilir. Resmî bir API değildir; erişilemezse tahmini fiyat kullanılır.
 - Veriler sadece telefonda saklanır.
+
+## Test
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
+Testler her gönderimde GitHub Actions'ta da çalışır.
