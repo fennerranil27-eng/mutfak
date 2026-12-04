@@ -33,6 +33,7 @@
 --green:light-dark(#23794a,#5fd197);--gtint:light-dark(#dcf2e4,rgba(79,196,138,.15));
 --est:light-dark(#d3cabf,#4a4a53);--viz:light-dark(#c98008,#ffb547);--vizd:light-dark(#efd29c,rgba(255,181,71,.3));--vreal:light-dark(#c98008,#d68a1e);--vest:light-dark(#3d6fbf,#6c96dc);--data:light-dark(#2f8f5b,#4fc48a);--data2:light-dark(#1b6640,#a3e6c2);
 --sh:light-dark(rgba(23,20,15,.05),rgba(0,0,0,0));--sh2:light-dark(rgba(60,40,20,.06),rgba(0,0,0,.18));
+--z-top:10;--z-tabbar:15;--z-sheet:30;--z-cook:40;--z-lib:42;--z-onb:45;--z-sbar:50;--z-gen:55;--z-toast:60;
 --sat:max(var(--safe-area-inset-top,0px),env(safe-area-inset-top,0px));--sab:max(var(--safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -43,7 +44,7 @@ h1,h2,h3,h4{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.15;margin
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.top{position:relative;z-index:10;padding:calc(var(--sat) + 14px) max(16px,calc(50% - 380px)) 0}
+.top{position:relative;z-index:var(--z-top);padding:calc(var(--sat) + 14px) max(16px,calc(50% - 380px)) 0}
 .tb{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .tb h1{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.3px}
 .tb h1 .lt{width:42px;height:42px;border-radius:13px;background:var(--grad);display:grid;place-items:center;flex:none;box-shadow:0 6px 20px rgba(255,90,60,.42)}
@@ -239,7 +240,7 @@ select{min-height:46px;border:1px solid var(--line);border-radius:14px;padding:0
 .addm{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
 .addm input{min-height:46px;border:1px solid var(--line);border-radius:14px;padding:0 12px;background:var(--field);font-size:16px}
 .src{color:var(--mute);font-size:13px;margin:4px 0 0}
-.tabbar{position:fixed;left:50%;bottom:max(14px,calc(var(--sab) + 4px));transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:4px;height:64px;padding:0 8px;border-radius:999px;background:light-dark(rgba(23,20,15,.88),rgba(28,29,35,.8));border:1px solid rgba(255,255,255,.13);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 12px 30px light-dark(rgba(23,20,15,.28),rgba(0,0,0,.45));transition:opacity .25s}
+.tabbar{position:fixed;left:50%;bottom:max(14px,calc(var(--sab) + 4px));transform:translateX(-50%);z-index:var(--z-tabbar);display:flex;align-items:center;gap:4px;height:64px;padding:0 8px;border-radius:999px;background:light-dark(rgba(23,20,15,.88),rgba(28,29,35,.8));border:1px solid rgba(255,255,255,.13);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 12px 30px light-dark(rgba(23,20,15,.28),rgba(0,0,0,.45));transition:opacity .25s}
 .tabbar a{height:48px;min-width:48px;padding:0 12px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;color:#b9b2a9;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;transition:background .25s,color .25s,padding .25s}
 .tabbar a svg{width:22px;height:22px;flex:none}
 .tabbar a span{display:none}
@@ -247,9 +248,9 @@ select{min-height:46px;border:1px solid var(--line);border-radius:14px;padding:0
 .tabbar a[aria-current=page] span{display:inline}
 .tabbar a[aria-current=page] svg{width:20px;height:20px}
 @media(max-width:370px){.tabbar{gap:2px;padding:0 6px}.tabbar a{min-width:44px;padding:0 10px}.tabbar a[aria-current=page]{padding:0 12px 0 11px}}
-.sbar{position:fixed;top:0;left:0;right:0;height:var(--sat);z-index:55;background:light-dark(#17140f,rgba(12,13,17,.82));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
+.sbar{position:fixed;top:0;left:0;right:0;height:var(--sat);z-index:var(--z-sbar);background:light-dark(#17140f,rgba(12,13,17,.82));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
 body.busy .tabbar{opacity:0;pointer-events:none}
-.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,8,12,.5);opacity:0;transition:opacity .25s}
+.sheet{position:fixed;inset:0;z-index:var(--z-sheet);display:flex;align-items:flex-end;justify-content:center;background:rgba(8,8,12,.5);opacity:0;transition:opacity .25s}
 .sheet.on{opacity:1}
 .pane{background:var(--bg);width:100%;max-width:680px;max-height:90vh;overflow:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;border:1px solid var(--gline);border-bottom:0;padding:8px 20px calc(20px + var(--sab));transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 .sheet.on .pane{transform:none}
@@ -265,7 +266,7 @@ body.busy .tabbar{opacity:0;pointer-events:none}
 .steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--grad);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
 .sacts{position:sticky;bottom:0;background:var(--bg);padding-top:8px}
 .sacts .btn{flex:1}
-.gen{position:fixed;inset:0;z-index:50;background:radial-gradient(520px 420px at 20% 0%,rgba(255,150,110,.55),transparent 70%),var(--grad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;transition:opacity .25s;padding:24px}
+.gen{position:fixed;inset:0;z-index:var(--z-gen);background:radial-gradient(520px 420px at 20% 0%,rgba(255,150,110,.55),transparent 70%),var(--grad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;transition:opacity .25s;padding:24px}
 .gen.on{opacity:1}
 .gen svg{width:min(52vw,220px);height:auto;overflow:visible}
 .gen .pct{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:64px;line-height:1;letter-spacing:-.02em}
@@ -312,7 +313,7 @@ i.swt.est{background:var(--vest)}i.swt.real{background:var(--vreal)}.plot .b.est
 .plot.hp button{gap:3px;justify-content:center}
 .plot.hp .b{width:42%;max-width:22px}
 .plot.hp button[aria-pressed=false] .b{opacity:.5}
-.cook{position:fixed;inset:0;z-index:40;background:var(--app);display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) 20px calc(16px + var(--sab));opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s}
+.cook{position:fixed;inset:0;z-index:var(--z-cook);background:var(--app);display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) 20px calc(16px + var(--sab));opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s}
 .cook.on{opacity:1;transform:none}
 .cktop{display:flex;align-items:center;gap:12px}
 .cktop .ib{background:var(--chip);color:var(--ink)}
@@ -359,7 +360,7 @@ i.swt.est{background:var(--vest)}i.swt.real{background:var(--vreal)}.plot .b.est
 .mix::-webkit-scrollbar{display:none}
 .mix span{flex:none;padding:6px 11px;border-radius:999px;background:var(--chip);font-size:13.5px;color:var(--mute)}
 .mix b{color:var(--ink)}
-.onb{position:fixed;inset:0;z-index:45;background:var(--app);display:flex;flex-direction:column;padding:calc(var(--sat) + 16px) 20px calc(16px + var(--sab))}
+.onb{position:fixed;inset:0;z-index:var(--z-onb);background:var(--app);display:flex;flex-direction:column;padding:calc(var(--sat) + 16px) 20px calc(16px + var(--sab))}
 .obb{flex:1;overflow:auto;padding:12px 0 16px}
 .obb .sk{color:var(--accent);font-weight:700;font-size:14px}
 .obb h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,7vw,32px);line-height:1.15;margin:8px 0 8px;text-wrap:balance}
@@ -387,7 +388,7 @@ i.swt.est{background:var(--vest)}i.swt.real{background:var(--vreal)}.plot .b.est
 .dprep .pt+.pt{border-top:1px dashed var(--line)}
 .mr .mt small.mm{display:flex;align-items:center;gap:8px}
 .mr .pm{color:var(--amber);font-weight:600;display:inline-flex;align-items:center;gap:3px}
-.lib{position:fixed;inset:0;z-index:42;background:var(--app);display:flex;flex-direction:column}
+.lib{position:fixed;inset:0;z-index:var(--z-lib);background:var(--app);display:flex;flex-direction:column}
 .lbh{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:calc(var(--sat) + 10px) 16px 10px;border-bottom:1px solid var(--line);display:grid;gap:10px}
 .lbt{display:flex;align-items:center;gap:12px}
 .lbt .ib{background:var(--chip);color:var(--ink);flex:none}
@@ -421,10 +422,12 @@ i.swt.est{background:var(--vest)}i.swt.real{background:var(--vreal)}.plot .b.est
 .wr small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .wr .row{flex:none;flex-wrap:nowrap;gap:2px}
 .put{margin:14px 0 4px;padding:14px;border-radius:20px;background:var(--sub)}
-.toast{position:fixed;left:50%;bottom:calc(96px + var(--sab));z-index:60;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--sab));z-index:var(--z-toast);transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:380px){.ringw{grid-template-columns:minmax(0,1fr)}.ring{margin:0 auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* boşluk yardımcıları: bileşen kurallarından sonra gelir */
+.m0{margin:0}.mt14{margin-top:14px}.mt2{margin-top:2px}.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}.mt6{margin:6px 0 0}.mb8{margin:0 0 8px}.mt10x{margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -467,14 +470,14 @@ i.swt.est{background:var(--vest)}i.swt.real{background:var(--vreal)}.plot .b.est
   <section class="panel" id="p-butce">
     <div class="ph"><div><h2>Bütçe</h2><p>Paranın nereye gittiği</p></div></div>
     <div class="card" style="--i:0"><div class="ringw"><div class="ring" id="ring"></div><div id="bfacts"></div></div><p class="note" id="bleft"></p></div>
-    <div class="card" style="--i:1"><h3>Gerçek harcama</h3><p class="note" style="margin-top:2px">Kasada ödediğini yaz, tahminle karşılaştır.</p><div class="row" style="margin-top:10px"><label class="money"><span>₺</span><input id="realin" inputmode="decimal" placeholder="0" aria-label="Kasada ödenen tutar"></label><button class="btn ok" data-act="real">Kaydet</button></div><div id="hist" style="margin-top:6px"></div></div>
-    <div class="card" style="--i:2"><h3>Günlere göre</h3><p class="note" style="margin-top:2px">Kullanılan malzemenin değeri. Bir güne dokun.</p><div id="bdays"></div>
+    <div class="card" style="--i:1"><h3>Gerçek harcama</h3><p class="note mt2">Kasada ödediğini yaz, tahminle karşılaştır.</p><div class="row mt10"><label class="money"><span>₺</span><input id="realin" inputmode="decimal" placeholder="0" aria-label="Kasada ödenen tutar"></label><button class="btn ok" data-act="real">Kaydet</button></div><div id="hist" style="margin-top:6px"></div></div>
+    <div class="card" style="--i:2"><h3>Günlere göre</h3><p class="note mt2">Kullanılan malzemenin değeri. Bir güne dokun.</p><div id="bdays"></div>
       <details><summary>Tablo olarak gör</summary><table id="bdayt"></table></details></div>
     <div class="card more" style="--i:3"><h3>Ayrıntılar</h3>
       <details class="dz"><summary><span class="st">Reyonlara göre fiş</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div id="bsec" style="margin:4px 0 12px"></div></details>
       <details class="dz"><summary><span class="st">En pahalı 5 kalem</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div id="btop" style="margin:0 0 12px"></div></details>
       <details class="dz"><summary><span class="st">Öğünlere göre</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div id="bmeal" style="margin:4px 0 12px"></div></details>
-      <details class="dz"><summary><span class="st">Besin değeri · kişi başı</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><p class="note" style="margin:0">Yaklaşık; çiğ malzeme değerlerinden hesaplanır.</p><div id="bnut" style="margin:6px 0 12px"></div></details>
+      <details class="dz"><summary><span class="st">Besin değeri · kişi başı</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><p class="note m0">Yaklaşık; çiğ malzeme değerlerinden hesaplanır.</p><div id="bnut" style="margin:6px 0 12px"></div></details>
     </div>
   </section>
 
@@ -482,9 +485,9 @@ i.swt.est{background:var(--vest)}i.swt.real{background:var(--vreal)}.plot .b.est
     <div class="ph"><div><h2>Marketler</h2><p>Konuma göre, güncel raf fiyatlarıyla</p></div></div>
     <div class="card loc" style="--i:0">
       <span class="lb">Konum</span><b id="locl"></b>
-      <div class="row" style="margin-top:12px"><button class="btn" data-act="gps">Konumumu kullan</button></div>
+      <div class="row mt12"><button class="btn" data-act="gps">Konumumu kullan</button></div>
       <p class="or">ya da adres ara</p><div id="lpm"></div>
-      <span class="lb" style="margin-top:14px">Arama yarıçapı</span><div class="row" id="kms"></div>
+      <span class="lb mt14">Arama yarıçapı</span><div class="row" id="kms"></div>
       <button class="btn pri wide" data-act="upd" id="updb" style="margin-top:14px">Fiyatları şimdi güncelle</button>
       <p class="stat" id="lstat" aria-live="polite"></p>
     </div>
@@ -1119,10 +1122,10 @@ function renderOnb(){if(!OB)return;const st=OB.step;
   else if(st===1)h=`<span class="sk">2 / 3</span><h2>Kaç kişilik pişiriyorsun?</h2><p class="lead">Miktarlar ve alışveriş listesi buna göre hesaplanır.</p>
     <div class="step"><button type="button" data-act="oppl" data-v="-1" aria-label="Kişi azalt">−</button><output>${S.people} kişi</output><button type="button" data-act="oppl" data-v="1" aria-label="Kişi artır">+</button></div>
     <span class="lb">Hangi öğünleri evde yiyorsun?</span><div class="row">${Object.keys(SL).map(s=>`<button type="button" class="chip" data-act="omeal" data-v="${s}" aria-pressed="${!!S.meals[s]}">${SL[s]}</button>`).join('')}</div>
-    <label class="sw" style="margin-top:14px"><input type="checkbox" id="oveg"${S.veg?' checked':''}> Etsiz menü</label>`;
+    <label class="sw mt14"><input type="checkbox" id="oveg"${S.veg?' checked':''}> Etsiz menü</label>`;
   else{const sg=sugB();h=`<span class="sk">3 / 3</span><h2>Haftalık market bütçen?</h2><p class="lead">${S.people} kişi, ${mealsTxt()} için önerim: <b>${money(sg)}</b></p>
     <label class="money"><span>₺</span><input id="obud" type="number" inputmode="numeric" min="100" step="50" value="${S.budget}" aria-label="Haftalık bütçe, lira"></label>
-    <div class="row" style="margin-top:8px">${[...new Set([sg,1000,2000,3000,5000])].sort((a,b)=>a-b).map(v=>`<button type="button" class="chip" data-act="obud" data-v="${v}" aria-pressed="${S.budget===v}">${v.toLocaleString('tr-TR')} ₺</button>`).join('')}</div>
+    <div class="row mt8">${[...new Set([sg,1000,2000,3000,5000])].sort((a,b)=>a-b).map(v=>`<button type="button" class="chip" data-act="obud" data-v="${v}" aria-pressed="${S.budget===v}">${v.toLocaleString('tr-TR')} ₺</button>`).join('')}</div>
     <span class="lb">Sofran nasıl olsun?</span><div class="row">${Object.keys(PL).map(k=>`<button type="button" class="chip" data-act="oplan" data-v="${k}" aria-pressed="${S.plan===k}">${PL[k][0]}</button>`).join('')}</div><p class="note">${(PL[S.plan]||PL.klasik)[1]}</p>
     <p class="note">Hepsini sonra Ayarlar’dan değiştirebilirsin.</p>`}
   $('obb').innerHTML=h;
@@ -1168,12 +1171,12 @@ const OPEN={};
 function renderBk(){const el=$('bk');if(!el)return;
   el.innerHTML=`<p class="note" style="margin:0 0 10px">Veriler yalnız bu telefonda. ${S.bkAt?'Son yedek: '+ago(S.bkAt)+'.':'Henüz yedek almadın.'}</p>
   <span class="lb">Yedek al</span><div class="row">${window.Capacitor&&!navigator.canShare?'':'<button class="btn" data-act="bkfile">Dosya olarak</button>'}<button class="btn" data-act="bkcopy">Kod olarak kopyala</button></div>
-  ${SRV?(S.room?`<span class="lb" style="margin-top:14px">Ortak liste açık</span><p class="note" style="margin:0 0 8px">Evdekiler aynı menüyü ve listeyi görür. İşaretler herkeste anında değişir.</p><div class="row"><button class="btn" data-act="rinv">Bağlantıyı gönder</button><button class="btn" data-act="rleave">Ayrıl</button></div>`
-    :`<button class="btn wide" data-act="rnew" style="margin-top:12px">Evdekilerle ortak liste aç</button><p class="note" style="margin:6px 0 0">Aynı menü ve liste herkeste. Biri işaretleyince herkeste değişir.</p>`)
-   :`<button class="btn wide" data-act="mshare" style="margin-top:10px">Menüyü evdekilere gönder</button><p class="note" style="margin:6px 0 0">Bağlantıyı açan aynı menüyü ve listeyi görür.</p>`}
+  ${SRV?(S.room?`<span class="lb mt14">Ortak liste açık</span><p class="note mb8">Evdekiler aynı menüyü ve listeyi görür. İşaretler herkeste anında değişir.</p><div class="row"><button class="btn" data-act="rinv">Bağlantıyı gönder</button><button class="btn" data-act="rleave">Ayrıl</button></div>`
+    :`<button class="btn wide" data-act="rnew" style="margin-top:12px">Evdekilerle ortak liste aç</button><p class="note mt6">Aynı menü ve liste herkeste. Biri işaretleyince herkeste değişir.</p>`)
+   :`<button class="btn wide" data-act="mshare" style="margin-top:10px">Menüyü evdekilere gönder</button><p class="note mt6">Bağlantıyı açan aynı menüyü ve listeyi görür.</p>`}
   <details class="dz" id="bkd"${OPEN.bkd?' open':''} style="margin-top:6px"><summary><span class="lb">Geri yükle</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
   <textarea class="inp" id="bkin" rows="2" placeholder="Yedek kodunu ya da menü bağlantısını yapıştır" aria-label="Yedek kodu"></textarea>
-  <div class="row" style="margin-top:8px"><button class="btn" data-act="bkload">Koddan yükle</button><label class="btn">Dosyadan yükle<input type="file" id="bkf" accept=".json,application/json,text/plain" hidden></label></div></details>`}
+  <div class="row mt8"><button class="btn" data-act="bkload">Koddan yükle</button><label class="btn">Dosyadan yükle<input type="file" id="bkf" accept=".json,application/json,text/plain" hidden></label></div></details>`}
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.id&&t.classList&&t.classList.contains('dz'))OPEN[t.id]=t.open},true);
 async function copyOrShow(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){const d=$('bkd');if(d){d.open=true;OPEN.bkd=true}const b=$('bkin');if(b){b.value=t;b.focus();b.select()}toast('Kopyalanamadı; kod kutuda, elle kopyala')}}
 let IMP=null;
@@ -1240,13 +1243,13 @@ async function ntCheck(){const n=ntS();if(ntChecked||!n.on||ntSupport()!=='web')
     await api('/push/'+n.id,{method:'POST',body:JSON.stringify({sub:sub.toJSON()})});n.h='';ntSync(true)}catch(e){ntChecked=false}}
 function renderNt(){const el=$('nt');if(!el)return;const sp=ntSupport(),n=ntS();
   if(!sp){$('ntc').hidden=true;return}$('ntc').hidden=false;
-  if(sp==='ios-tab'){el.innerHTML='<p class="note" style="margin:0">iPhone’da bildirim için uygulamayı Safari’den değil, ana ekrandaki Kazan simgesinden aç.</p>';return}
+  if(sp==='ios-tab'){el.innerHTML='<p class="note m0">iPhone’da bildirim için uygulamayı Safari’den değil, ana ekrandaki Kazan simgesinden aç.</p>';return}
   const nx=n.on?ntPlan()[0]:null;
   el.innerHTML=`<label class="sw"><input type="checkbox" id="nton"${n.on?' checked':''}> Hazırlık ve market hatırlatmaları</label>
-   ${n.on?`<span class="lb" style="margin-top:14px">Akşam hazırlık saati</span><div class="row">${['19:00','20:00','21:00','22:00'].map(t=>`<button type="button" class="chip" data-act="ntprep" data-v="${t}" aria-pressed="${n.prep===t}">${t}</button>`).join('')}</div>
-   <span class="lb" style="margin-top:14px">Market günü hatırlatması · ${n.shopT}</span><div class="row"><button type="button" class="chip" data-act="ntshop" data-v="0" aria-pressed="${!n.shop}">Yok</button>${DS.map((d,i)=>`<button type="button" class="chip" data-act="ntshop" data-v="${i+1}" aria-pressed="${n.shop===i+1}">${d}</button>`).join('')}</div>
+   ${n.on?`<span class="lb mt14">Akşam hazırlık saati</span><div class="row">${['19:00','20:00','21:00','22:00'].map(t=>`<button type="button" class="chip" data-act="ntprep" data-v="${t}" aria-pressed="${n.prep===t}">${t}</button>`).join('')}</div>
+   <span class="lb mt14">Market günü hatırlatması · ${n.shopT}</span><div class="row"><button type="button" class="chip" data-act="ntshop" data-v="0" aria-pressed="${!n.shop}">Yok</button>${DS.map((d,i)=>`<button type="button" class="chip" data-act="ntshop" data-v="${i+1}" aria-pressed="${n.shop===i+1}">${d}</button>`).join('')}</div>
    <p class="note" style="margin:12px 0 0">${nx?`Sıradaki: ${new Date(nx.at).toLocaleString('tr-TR',{weekday:'long',hour:'2-digit',minute:'2-digit'})} · ${esc(nx.title)}`:'Bu hafta için bekleyen hatırlatma yok.'}</p>
-   <button type="button" class="btn" data-act="nttest" style="margin-top:10px">Örnek bildirim gönder</button>`:'<p class="note" style="margin:6px 0 0">Akşam ıslatma ve çözdürme işleri ile market günü için telefona bildirim gelir.</p>'}`}
+   <button type="button" class="btn" data-act="nttest" style="margin-top:10px">Örnek bildirim gönder</button>`:'<p class="note mt6">Akşam ıslatma ve çözdürme işleri ile market günü için telefona bildirim gelir.</p>'}`}
 // Ortak liste
 let roomPend=new Set(),roomHash='',roomT=0,roomPoll=0;
 const roomData=()=>shareData().s;
@@ -1293,7 +1296,7 @@ function wkHTML(){const W=(S.weeks||[]).filter(w=>Array.isArray(w.menu)&&w.menu.
    ${saved?'<p class="note" style="margin:4px 0 8px">Bu haftanın menüsü saklandı.</p>':'<button class="btn wide" data-act="wksave" style="margin:8px 0 6px">Bu haftanın menüsünü sakla</button>'}
    ${W.filter(w=>w.sig!==sig).map(w=>{const dn=w.menu.filter(x=>x.s==='a').map(x=>RB[x.r]?RB[x.r].n.split(',')[0]:'').filter(Boolean);
      return `<div class="wr"><div><b>${w.fav?ic('heart','ic sm hr'):''}${esc(wkRange(w.wk))}</b><small>${esc(dn.slice(0,3).join(' · '))}${dn.length>3?' +'+(dn.length-3):''}</small><small>${+w.people||''} kişi · ≈ ${money(+w.cost||0)}</small></div>
-       <div class="row"><button class="btn" data-act="wkuse" data-id="${esc(w.id)}">Tekrarla</button><button class="ib3" data-act="wkdel" data-id="${esc(w.id)}" aria-label="${esc(wkRange(w.wk))} menüsünü sil">${ic('x','ic')}</button></div></div>`}).join('')||'<p class="note" style="margin:6px 0 0">Hafta bitince ya da sakladığında menüler burada durur; tek dokunuşla tekrarlarsın.</p>'}</div>`}
+       <div class="row"><button class="btn" data-act="wkuse" data-id="${esc(w.id)}">Tekrarla</button><button class="ib3" data-act="wkdel" data-id="${esc(w.id)}" aria-label="${esc(wkRange(w.wk))} menüsünü sil">${ic('x','ic')}</button></div></div>`}).join('')||'<p class="note mt6">Hafta bitince ya da sakladığında menüler burada durur; tek dokunuşla tekrarlarsın.</p>'}</div>`}
 async function wkUse(id){const w=(S.weeks||[]).find(x=>x.id===id);if(!w||genBusy)return;
   for(const c of w.cr||[])if(!S.custRec.some(x=>x.id===c.id))S.custRec.push(c);buildR();
   wkArchive(false);const sl=slots(),by={};for(const x of w.menu)if(RB[x.r])by[x.d+x.s]=x;
@@ -1334,11 +1337,11 @@ function renderLibList(){const pool=libPool(),f=(LCAT.find(c=>c[0]===LIB.cat)||L
     const row=({r,miss})=>`<button class="lr" data-act="libopen" data-id="${esc(r.id)}"><span><b>${esc(r.n)}</b><small>${miss.length?'Eksik: '+miss.slice(0,3).map(k=>I[k].n.toLocaleLowerCase('tr-TR')).join(', ')+(miss.length>3?' +'+(miss.length-3):''):'<span class="okc">Hepsi elinde</span>'} · ${r.dk} dk</small></span>${inMenu.has(r.id)?'<span class="tag">menüde</span>':'<span></span>'}${ic('chev','chev')}</button>`;
     const grp=[['Ana yemekler',o=>o.r.t==='y'],['Kahvaltı',o=>o.r.t==='k'],['Çorba, yan ve tatlı',o=>!!o.r.role]].map(([t,f])=>[t,rows.filter(f)]).filter(g=>g[1].length);
     $('libb').innerHTML=hvHTML()+(!h.size?'':rows.length?grp.map(([t,g])=>`<h4 class="lgh">${t} <span>${g.length}</span></h4><div class="card lbl">${g.slice(0,40).map(row).join('')}</div>`).join('')
-      :'<div class="card"><p class="note" style="margin:0">Bu malzemelerle eşleşen tarif yok.</p></div>');return}
+      :'<div class="card"><p class="note m0">Bu malzemelerle eşleşen tarif yok.</p></div>');return}
   $('libn').textContent=list.length+' tarif';
   $('libb').innerHTML=list.length?`<div class="card lbl">${list.map(r=>`<button class="lr" data-act="libopen" data-id="${esc(r.id)}"><span><b>${S.likes[r.id]>0?ic('heart','ic sm hr'):''}${esc(r.n)}</b><small>${esc(catOf(r))} · ${r.dk} dk · ≈ ${money(libCost(r))}</small></span>${inMenu.has(r.id)?'<span class="tag">menüde</span>':r.off?'<span class="tag off">mevsimi değil</span>':'<span></span>'}${ic('chev','chev')}</button>`).join('')}</div>`
     :(()=>{const all=q&&LIB.cat!=='all'?pool.filter(hit).length:0;
-      return `<div class="card"><p class="note" style="margin:0">${all?`Bu kategoride “${esc(LIB.q)}” yok.`:`“${esc(LIB.q)}” için tarif yok. Başka bir kelime dene.`}</p>${all?`<button class="btn wide" data-act="libcat" data-v="all" style="margin-top:10px">Tüm tariflerde göster (${all})</button>`:''}</div>`})()}
+      return `<div class="card"><p class="note m0">${all?`Bu kategoride “${esc(LIB.q)}” yok.`:`“${esc(LIB.q)}” için tarif yok. Başka bir kelime dene.`}</p>${all?`<button class="btn wide" data-act="libcat" data-v="all" style="margin-top:10px">Tüm tariflerde göster (${all})</button>`:''}</div>`})()}
 // Elimdekilerle pişir
 function haveSet(){if(!LIB.have)LIB.have=new Set((Array.isArray(S.have)?S.have:[]).filter(k=>I[k]));return LIB.have}
 function saveHave(){S.have=[...haveSet()];save()}
@@ -1353,8 +1356,8 @@ function hvSug(){const h=haveSet(),q=trn((LIB.hq||'').trim());
 function hvHTML(){const h=haveSet();
   return `<div class="card hv"><b>Elindeki malzemeler</b><p class="note" style="margin:2px 0 10px">Seç; bunlarla yapılabilecekler üstte çıkar. Baharat, yağ ve tuz evde var sayılır.</p>
    ${h.size?`<div class="row">${[...h].map(k=>`<button class="chip" aria-pressed="true" data-act="hvdel" data-k="${k}" aria-label="${I[k].n} çıkar">${I[k].n} ×</button>`).join('')}</div>`:''}
-   <label class="lbs" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="hvq" type="search" placeholder="Malzeme ekle (ör. tavuk)" autocomplete="off" value="${esc(LIB.hq||'')}" aria-label="Malzeme ara"></label>
-   <span class="lb" style="margin-top:10px">${LIB.hq?'Sonuçlar':'Sık kullanılanlar'}</span><div class="row" id="hvs">${hvSug()}</div>
+   <label class="lbs mt10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="hvq" type="search" placeholder="Malzeme ekle (ör. tavuk)" autocomplete="off" value="${esc(LIB.hq||'')}" aria-label="Malzeme ara"></label>
+   <span class="lb mt10">${LIB.hq?'Sonuçlar':'Sık kullanılanlar'}</span><div class="row" id="hvs">${hvSug()}</div>
    ${h.size?'<button class="lnk" data-act="hvclr" style="margin-top:10px">Seçimi temizle</button>':''}</div>`}
 function libSlots(r){return (S.menu||[]).map((x,i)=>({x,i})).filter(({x})=>slotOk(r,x))}
 function renderLibRec(){const r=RB[LIB.view];if(!r){LIB.view=null;return renderLib()}
@@ -1366,13 +1369,13 @@ function renderLibRec(){const r=RB[LIB.view];if(!r){LIB.view=null;return renderL
     const now=r.role?(compsOf(cur.x)[r.role]?RB[compsOf(cur.x)[r.role]].n:''):RB[cur.x.r].n;
     put=`<div class="put"><span class="lb">${r.role?'Bir öğünün yanına ekle':'Menüye ekle'}</span>
       <div class="row">${ds.map(d=>`<button class="chip" data-act="libd" data-v="${d}" aria-pressed="${LIB.d===d}">${DS[d]}</button>`).join('')}</div>
-      ${ss.length>1?`<div class="row" style="margin-top:8px">${ss.map(o=>`<button class="chip" data-act="libs" data-v="${o.x.s}" aria-pressed="${LIB.s===o.x.s}">${SL[o.x.s]}</button>`).join('')}</div>`:''}
+      ${ss.length>1?`<div class="row mt8">${ss.map(o=>`<button class="chip" data-act="libs" data-v="${o.x.s}" aria-pressed="${LIB.s===o.x.s}">${SL[o.x.s]}</button>`).join('')}</div>`:''}
       ${now?`<p class="note" style="margin:8px 0 0">Şu an: ${esc(now)}</p>`:''}
       <button class="btn pri wide" data-act="libput" data-i="${cur.i}" style="margin-top:10px">${DAYS[LIB.d]} ${SLD[LIB.s]} ${r.role?'ekle':'koy'}</button></div>`}
   $('libb').innerHTML=`<div class="card lrec"><button class="lnk" data-act="libback">← Tarifler</button>
     <div class="row facts"><span>${r.dk} dk</span><span>${S.people} kişi</span><span>≈ ${money(mealCost(r))}</span><span>≈ ${Math.round(nu[0])} kcal / kişi</span></div>
-    ${LIB.cat==='have'&&haveSet().size?(()=>{const {miss}=haveInfo(r);return `<p class="note" style="margin:10px 0 0">${miss.length?'Eksik: '+miss.map(k=>I[k].n.toLocaleLowerCase('tr-TR')).join(', ')+'.':'Gereken her şey elinde.'}</p>`})():''}
-    ${r.off?`<p class="note" style="margin:10px 0 0">Mevsimi değil: ${offKeys(r).map(k=>`${I[k].n.toLocaleLowerCase('tr-TR')} ${ayTxt(k)} arası`).join(', ')}. Otomatik menüye girmez; istersen yine ekleyebilirsin.</p>`:''}
+    ${LIB.cat==='have'&&haveSet().size?(()=>{const {miss}=haveInfo(r);return `<p class="note mt10x">${miss.length?'Eksik: '+miss.map(k=>I[k].n.toLocaleLowerCase('tr-TR')).join(', ')+'.':'Gereken her şey elinde.'}</p>`})():''}
+    ${r.off?`<p class="note mt10x">Mevsimi değil: ${offKeys(r).map(k=>`${I[k].n.toLocaleLowerCase('tr-TR')} ${ayTxt(k)} arası`).join(', ')}. Otomatik menüye girmez; istersen yine ekleyebilirsin.</p>`:''}
     ${put}
     <h3>Malzemeler</h3><ul class="ing">${r.i.map(([k,q])=>`<li><span>${I[k].n}</span><b>${fq(k,q*S.people)}</b></li>`).join('')}</ul>
     <h3>Yapılışı</h3><ol class="steps">${r.st.map(t=>`<li><span>${esc(t)}</span></li>`).join('')}</ol>
@@ -1442,14 +1445,14 @@ function renderSettings(){
     $('dsum').textContent=(S.veg?'Etsiz · ':'')+(ch.length?ch.join(' · '):'Hepsi normal')}
   $('veg').checked=!!S.veg;$('lo').checked=!!S.lo;renderBk();renderNt();
   const likes=Object.keys(S.likes).filter(id=>RB[id]);
-  const chipsOf=v=>likes.filter(id=>S.likes[id]===v).map(id=>`<button class="chip" data-act="unlike" data-id="${esc(id)}">${esc(RB[id].n)} ${ic('x','ic sm')}</button>`).join('')||'<span class="note" style="margin:0">Henüz yok</span>';
+  const chipsOf=v=>likes.filter(id=>S.likes[id]===v).map(id=>`<button class="chip" data-act="unlike" data-id="${esc(id)}">${esc(RB[id].n)} ${ic('x','ic sm')}</button>`).join('')||'<span class="note m0">Henüz yok</span>';
   const nl=Object.keys(S.locks).filter(k=>S.locks[k]).length;
   const n1=likes.filter(id=>S.likes[id]===1).length,n2=likes.filter(id=>S.likes[id]===-1).length;
-  $('prefs').innerHTML=!n1&&!n2&&!nl?'<p class="note" style="margin:0">Tarifte “Sevdim” ya da “Sevmedim”e dokun. Burada görünür.</p>':
+  $('prefs').innerHTML=!n1&&!n2&&!nl?'<p class="note m0">Tarifte “Sevdim” ya da “Sevmedim”e dokun. Burada görünür.</p>':
     (n1?`<span class="lb">Sevdiklerim · daha sık gelir</span><div class="row">${chipsOf(1)}</div>`:'')+
     (n2?`<span class="lb" style="margin-top:${n1?14:0}px">Sevmediklerim · hiç önerilmez</span><div class="row">${chipsOf(-1)}</div>`:'')+
     (nl?`<div class="rl" style="margin-top:${n1||n2?14:0}px"><span>Kilitli öğün</span><b>${nl}</b></div><button class="btn" data-act="unlockall">Kilitleri kaldır</button>`:'');
-  $('myrec').innerHTML=S.custRec.length?S.custRec.map(c=>`<button class="mr" data-act="editrec" data-id="${esc(c.id)}"><span class="mt"><small>${c.t==='k'?'Kahvaltı':'Ana yemek'}</small><b>${esc(c.n)}</b><small>${(c.i||[]).length} malzeme · ${+c.dk||30} dk</small></span><span></span>${ic('chev','chev')}</button>`).join(''):'<p class="note" style="margin:0 0 8px">Henüz tarif eklemedin. Eklediğin tarifler menüye girer.</p>';
+  $('myrec').innerHTML=S.custRec.length?S.custRec.map(c=>`<button class="mr" data-act="editrec" data-id="${esc(c.id)}"><span class="mt"><small>${c.t==='k'?'Kahvaltı':'Ana yemek'}</small><b>${esc(c.n)}</b><small>${(c.i||[]).length} malzeme · ${+c.dk||30} dk</small></span><span></span>${ic('chev','chev')}</button>`).join(''):'<p class="note mb8">Henüz tarif eklemedin. Eklediğin tarifler menüye girer.</p>';
 }
 function renderTop(){
   const c=cost(S.menu),b=S.budget;
@@ -1470,7 +1473,7 @@ function renderDisc(){
   const ds=Object.keys(I).map(k=>[k,discK(k)]).filter(([,p])=>p>0).sort((a,b)=>b[1]-a[1]);
   const inMenu=new Set(Object.keys(need(S.menu)));
   $('disc').hidden=!ds.length;
-  if(ds.length)$('disc').innerHTML=`<h3>${ic('tag','ic')} Bu hafta indirimde</h3><p class="note" style="margin-top:2px">${esc(curM().n)} · menü indirimdekileri öne çıkarır</p><div class="row" style="margin-top:10px">${ds.slice(0,12).map(([k,p])=>`<span class="pill${inMenu.has(k)?' on':''}">${I[k].n} %${Math.round(p)}</span>`).join('')}</div>`;
+  if(ds.length)$('disc').innerHTML=`<h3>${ic('tag','ic')} Bu hafta indirimde</h3><p class="note mt2">${esc(curM().n)} · menü indirimdekileri öne çıkarır</p><div class="row mt10">${ds.slice(0,12).map(([k,p])=>`<span class="pill${inMenu.has(k)?' on':''}">${I[k].n} %${Math.round(p)}</span>`).join('')}</div>`;
 }
 // ---- Önceden hazırlık ----
 function prepTasks(){const out=[];if(!Array.isArray(S.menu))return out;
@@ -1551,10 +1554,10 @@ function renderForm(){
   const opts=sel=>Object.keys(I).map(k=>`<option value="${k}"${k===sel?' selected':''}>${I[k].n}</option>`).join('');
   $('sheetc').innerHTML=`<span class="sk">Tariflerim</span><h2>${FR.id?'Tarifi düzenle':'Yeni tarif'}</h2>
     <label class="lb" for="fn">Yemeğin adı</label><input class="inp" id="fn" maxlength="60" value="${esc(FR.n)}" placeholder="Örn. Annemin mercimek köftesi">
-    <span class="lb" style="margin-top:14px">Öğün</span><div class="row">${[['y','Ana yemek'],['k','Kahvaltı']].map(([v,t])=>`<button class="chip" data-act="ft" data-v="${v}" aria-pressed="${FR.t===v}">${t}</button>`).join('')}</div>
-    <span class="lb" style="margin-top:14px">Türü</span><div class="row">${TAGS.map(([v,t])=>`<button class="chip" data-act="fg" data-v="${v}" aria-pressed="${FR.g.includes(v)}">${t}</button>`).join('')}</div>
+    <span class="lb mt14">Öğün</span><div class="row">${[['y','Ana yemek'],['k','Kahvaltı']].map(([v,t])=>`<button class="chip" data-act="ft" data-v="${v}" aria-pressed="${FR.t===v}">${t}</button>`).join('')}</div>
+    <span class="lb mt14">Türü</span><div class="row">${TAGS.map(([v,t])=>`<button class="chip" data-act="fg" data-v="${v}" aria-pressed="${FR.g.includes(v)}">${t}</button>`).join('')}</div>
     <label class="lb" for="fdk" style="margin-top:14px">Süre (dakika)</label><input class="inp" id="fdk" type="number" inputmode="numeric" min="5" max="600" value="${+FR.dk||30}" style="width:120px">
-    <span class="lb" style="margin-top:14px">Malzemeler · kişi başı miktar</span><div id="frows">${FR.rows.map((r,i)=>`<div class="frow"><select aria-label="Malzeme">${opts(r[0])}</select><input inputmode="decimal" value="${r[1]||''}" aria-label="Kişi başı miktar"><span class="u">${unitLbl(r[0])}</span><button class="ib2" data-act="frm" data-v="${i}" aria-label="Malzemeyi sil">${ic('x','ic')}</button></div>`).join('')}</div>
+    <span class="lb mt14">Malzemeler · kişi başı miktar</span><div id="frows">${FR.rows.map((r,i)=>`<div class="frow"><select aria-label="Malzeme">${opts(r[0])}</select><input inputmode="decimal" value="${r[1]||''}" aria-label="Kişi başı miktar"><span class="u">${unitLbl(r[0])}</span><button class="ib2" data-act="frm" data-v="${i}" aria-label="Malzemeyi sil">${ic('x','ic')}</button></div>`).join('')}</div>
     <button class="btn" data-act="fadd" style="margin-top:8px">+ Malzeme ekle</button>
     <label class="lb" for="fst" style="margin-top:14px">Yapılışı · her satır bir adım</label><textarea class="inp" id="fst" rows="6" placeholder="Soğanı kavur.&#10;Salçayı ekle.">${esc(FR.st)}</textarea>
     <label class="lb" for="fpf" style="margin-top:14px">Püf noktası (isteğe bağlı)</label><input class="inp" id="fpf" maxlength="160" value="${esc(FR.pf||'')}">
@@ -1610,7 +1613,7 @@ function renderCompare(){
   if(!items.length||per.length<2){$('cmp').hidden=true;return}
   $('cmp').hidden=false;
   const mx=Math.max(...per.map(p=>p.t),1),mn=per[0].t,curT=(per.find(p=>p.mk.id===cur.id)||per[0]).t;
-  let h=`<details class="dz" id="cmpd"${OPEN.cmpd?' open':''}><summary><span><span class="st">Hangi markette ne tutar?</span><b>En ucuz: ${esc(per[0].mk.n)} · ${money(mn)}</b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><p class="note" style="margin:0">Aynı liste, her zincirin en yakın şubesinde</p><div style="margin:8px 0 6px">`+
+  let h=`<details class="dz" id="cmpd"${OPEN.cmpd?' open':''}><summary><span><span class="st">Hangi markette ne tutar?</span><b>En ucuz: ${esc(per[0].mk.n)} · ${money(mn)}</b></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><p class="note m0">Aynı liste, her zincirin en yakın şubesinde</p><div style="margin:8px 0 6px">`+
     per.map(p=>`<div class="hb cm${p.mk.id===cur.id?' cur':''}"><span>${esc(p.mk.n)}<small>${p.live}/${items.length} güncel${p.mk.km?' · '+nf(p.mk.km)+' km':''}</small></span><span class="tr"><i style="width:${(p.t/mx*100).toFixed(1)}%"></i></span><b>${money(p.t)}${p.t===mn?'<small> · en ucuz</small>':''}</b></div>`).join('')+'</div></details>';
   if(per[0].mk.id!==cur.id&&curT-mn>=1)h+=`<button class="btn ok wide" data-act="tocheap" data-id="${esc(per[0].mk.id)}" style="margin-top:12px">${esc(per[0].mk.n)} marketine geç · ${money(curT-mn)} daha ucuz</button>`;
   if(best&&mn-best.t>=5){h+=`<div class="split"><b>İki markete bölersen ${money(best.t)}</b><span>${esc(best.a.n)} + ${esc(best.b.n)} · en ucuz tek marketten ${money(mn-best.t)} daha ucuz</span>
@@ -1621,7 +1624,7 @@ function renderCompare(){
 function renderStock(){
   const ks=Object.keys(S.stock).filter(k=>I[k]&&stockOf(k)>0);
   const avail=Object.keys(I).filter(k=>!I[k].sp&&!ks.includes(k)),opts=avail.map(k=>`<option value="${k}">${I[k].n}</option>`).join('');
-  $('stock').innerHTML=`<h3>Dolabım</h3><p class="note" style="margin-top:2px">Evdeki miktarı yaz; menü önce bunları kullanır, listeden düşer.</p>
+  $('stock').innerHTML=`<h3>Dolabım</h3><p class="note mt2">Evdeki miktarı yaz; menü önce bunları kullanır, listeden düşer.</p>
     <div style="margin-top:8px">${ks.map(k=>`<div class="frow"><span class="sn">${I[k].n}</span><input data-sk="${k}" inputmode="decimal" value="${nf(stockOf(k))}" aria-label="${I[k].n} miktarı"><span class="u">${unitLbl(k)}</span><button class="ib2" data-act="sdel" data-k="${k}" aria-label="${I[k].n} sil">${ic('x','ic')}</button></div>`).join('')||'<p class="note">Dolap boş.</p>'}</div>
     ${ks.length?'<button class="btn wide" data-act="hvopen" style="margin-top:10px">Dolaptakilerle ne pişer?</button>':''}
     <div class="frow add"><select id="sk" aria-label="Malzeme seç">${opts}</select><input id="sq" inputmode="decimal" placeholder="miktar" aria-label="Miktar"><span class="u" id="su">${unitLbl(avail[0]||'pirinc')}</span><button class="btn" data-act="sadd">Ekle</button></div>
@@ -1666,11 +1669,13 @@ function renderHist(){
   const mx=Math.max(...H.map(h=>Math.max(h.est,h.real)),1);
   if(selHist==null||selHist>=H.length)selHist=H.length-1;
   const s=H[selHist],dif=(s.real-s.est)/s.est*100,avgd=H.reduce((a,h)=>a+(h.real-h.est)/h.est*100,0)/H.length;
+  const tdf=H.reduce((a,h)=>a+h.real-h.est,0),pct=v=>v>=0?'%'+Math.round(v)+' fazla':'%'+Math.round(-v)+' az';
   $('hist').innerHTML=`<div class="legend"><span><i class="swt est"></i>Tahmini</span><span><i class="swt real"></i>Gerçek</span></div>
     <div class="plot hp" style="--n:${H.length}">${H.map((h,i)=>`<button data-act="hsel" data-v="${i}" aria-pressed="${i===selHist}" aria-label="${new Date(h.at).toLocaleDateString('tr-TR')}: tahmini ${money(h.est)}, gerçek ${money(h.real)}" title="${new Date(h.at).toLocaleDateString('tr-TR')}: tahmini ${money(h.est)}, gerçek ${money(h.real)}"><span class="b est" style="height:${(h.est/mx*100).toFixed(1)}%"></span><span class="b real" style="height:${(h.real/mx*100).toFixed(1)}%"></span></button>`).join('')}</div>
     <div class="xl" style="--n:${H.length}">${H.map((h,i)=>`<span${i===selHist?' class="on"':''}>${new Date(h.at).toLocaleDateString('tr-TR',{day:'numeric',month:'numeric'})}</span>`).join('')}</div>
     <p class="dsel"><b>${new Date(s.at).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})} · ${esc(s.mk||'')}</b><br>Tahmini ${money(s.est)} · gerçek ${money(s.real)} · ${dif>=0?'%'+Math.round(dif)+' fazla':'%'+Math.round(-dif)+' az'}</p>
-    <p class="note">Ortalama sapma: ${avgd>=0?'%'+Math.round(avgd)+' fazla':'%'+Math.round(-avgd)+' az'} ödüyorsun. <button class="lnk" data-act="hdel">Son kaydı sil</button></p>`;
+    <div class="hsum mt10">${[['Ortalama sapma',pct(avgd)+(H.length>1?` · ${H.length} hafta`:'')],['Toplam fark',(tdf>=0?'+':'−')+money(Math.abs(tdf))],...(H.length>1&&Array.isArray(S.menu)?[['Bu hafta kasada beklenen','≈ '+money(cost(S.menu)*(1+avgd/100))]]:[])].map(([a,v])=>`<div class="rl"><span>${a}</span><b>${v}</b></div>`).join('')}</div>
+    <p class="note mt8">${H.length>1?'Beklenen tutar, bu haftanın tahmini fişine geçmiş sapman eklenerek hesaplanır. ':''}<button class="lnk" data-act="hdel">Son kaydı sil</button></p>`;
 }
 // ---- Marketler ----
 function renderMarkets(){if(lazy('marketler',renderMarkets))return;
@@ -1705,7 +1710,7 @@ function planTime(x){const r=RB[x.r];if(!r)return 0;return Math.max(r.dk,...comp
 function planHTML(items){return `<ol class="plan">${items.map(i=>`<li><b>${i.role==='de'?'Önceden':i.start?i.start+'. dk':'Hemen'}</b><span>${esc(i.r.n)} <small>${i.r.dk} dk${i.role==='de'?' · soğuması için önce yap':''}</small></span></li>`).join('')}</ol>`}
 let openComp={};
 function compHTML(x,r){const cl=compList(x),want=wantRoles(x,r),co=x.co||{},miss=want.filter(k=>co[k]==='-');if(!cl.length&&!miss.length)return '';
-  return `<div class="sofra"><h4>Bu öğünün sofrası</h4>${cl.length?`<p class="note" style="margin:0 0 8px">Pişirme sırası</p>${planHTML(planItems(r,cl))}`:''}
+  return `<div class="sofra"><h4>Bu öğünün sofrası</h4>${cl.length?`<p class="note mb8">Pişirme sırası</p>${planHTML(planItems(r,cl))}`:''}
    ${cl.map(c=>{const k=sheetI+'|'+c.role,op=!!openComp[k];return `<div class="ci"><div class="ch"><span><small>${ROLE[c.role]}</small><b>${esc(c.r.n)}</b><small>${c.r.dk} dk · ≈ ${money(mealCost(c.r))}</small></span></div>
     <div class="row"><button class="chip" data-act="ctog" data-role="${c.role}" aria-expanded="${op}">${op?'Tarifi gizle':'Tarif'}</button><button class="chip" data-act="cswap" data-role="${c.role}">Değiştir</button><button class="chip" data-act="cdel" data-role="${c.role}">Çıkar</button></div>
     ${op?`<ul class="ing">${c.r.i.map(([k,q])=>`<li><span>${I[k].n}</span><b>${fq(k,q*S.people)}</b></li>`).join('')}</ul><ol class="steps">${c.r.st.map(t=>`<li><span>${esc(t)}</span></li>`).join('')}</ol>${c.r.pf?`<div class="tipbox"><b>Püf noktası</b><p>${esc(c.r.pf)}</p></div>`:''}`:''}</div>`}).join('')}
