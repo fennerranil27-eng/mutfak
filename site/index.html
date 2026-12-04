@@ -864,13 +864,16 @@ const DEF={denge:null,plan:'klasik',cseed:1,budget:2000,people:2,meals:{k:true,o
   likes:{},locks:{},stock:{},history:[],custRec:[],lo:false,split:null};
 let S;
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEF)}
+// Güncel fiyatlar büyük; ayrı anahtarda, yalnızca değişince yazılır
+let liveSaved;try{const L=localStorage.getItem(KEY+'-live');if(L!=null)S.live=JSON.parse(L)}catch(e){}liveSaved=S.live;
 S.meals=Object.assign({},DEF.meals,S.meals);
 for(const k of ['pantry','bought','prices','open','likes','locks','stock']) if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k])) S[k]={};
 for(const k of ['custom','depots','history','custRec']) if(!Array.isArray(S[k])) S[k]=[];
 if(!S.loc||!(+S.loc.lat)) S.loc=HOME;
 function buildR(){R=BASE.concat(S.custRec.filter(c=>c&&c.id&&c.n).map(c=>{const r=toR(c.id,c.t==='k'?'k':'y',c.g,c.v||4,c.dk,c.n,c.i||[],c.st,1);r.pf=String(c.pf||'');return r}).filter(r=>r.i.length));RB=Object.fromEntries(R.map(r=>[r.id,r]));compCache={};for(const r of R){r.pp=prepInfo(r);r.off=offKeys(r).length>0;if(r.t==='y'){r.fills=fillsOf(r);r.gm=grpOf(r)}}}
 normS();buildR();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}afterSave()};
+function persist(){try{const {live,...rest}=S;localStorage.setItem(KEY,JSON.stringify(rest));if(live!==liveSaved){localStorage.setItem(KEY+'-live',JSON.stringify(live??null));liveSaved=live}}catch(e){}}
+const save=()=>{persist();afterSave()};
 const $=id=>document.getElementById(id);
 const toMenu=()=>{try{history.replaceState(null,'',location.pathname+location.search+'#menu')}catch(e){}};
 function renderOrRegen(){const ok=Array.isArray(S.menu)&&S.menu.length===slots().length&&S.menu.every(x=>RB[x.r]);if(ok)renderAll();else{renderSettings();regen()}}
@@ -1147,7 +1150,16 @@ const bkData=()=>{const o={};for(const k in S)if(!BK_SKIP.includes(k))o[k]=S[k];
 const SHK=['people','meals','plan','veg','lo','budget','market','loc','km','menu','custom','denge','mode','cseed'];
 // Dışarıdan gelen (bağlantı, ortak liste, yedek) sayısal alanlar sayıya çevrilir
 function normS(){for(const k of ['people','budget','km','cseed'])S[k]=+S[k]||DEF[k];if(!Array.isArray(S.weeks))delete S.weeks}
-function takeShare(d){for(const k of SHK)if(k in d)S[k]=d[k];normS()}
+const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x),str=x=>typeof x==='string';
+function cleanShare(){const D=DEF;
+  S.meals=isO(S.meals)?{k:!!S.meals.k,o:!!S.meals.o,a:!!S.meals.a}:{...D.meals};S.veg=!!S.veg;S.lo=!!S.lo;
+  if(!(S.plan in PL))S.plan=D.plan;if(!['best','cheap'].includes(S.mode))S.mode=D.mode;if(!str(S.market))S.market=D.market;
+  if(!isO(S.loc)||!isFinite(S.loc.lat)||!isFinite(S.loc.lon))S.loc=HOME;else S.loc={lat:+S.loc.lat,lon:+S.loc.lon,label:String(S.loc.label||'')};
+  S.custom=Array.isArray(S.custom)?S.custom.filter(c=>isO(c)&&str(c.id)&&str(c.n)).map(c=>({...c,m:+c.m||1})):[];
+  const ids=o=>isO(o)?Object.fromEntries(Object.entries(o).filter(([k,v])=>ROLES.includes(k)&&str(v))):undefined;
+  S.menu=Array.isArray(S.menu)?S.menu.filter(x=>isO(x)&&Number.isInteger(x.d)&&x.d>=0&&x.d<7&&['k','o','a'].includes(x.s)&&str(x.r)).map(x=>{const y={d:x.d,s:x.s,r:x.r},c=ids(x.c),co=ids(x.co);if(c)y.c=c;if(co)y.co=co;return y}):null;
+  if(S.menu&&!S.menu.length)S.menu=null}
+function takeShare(d){for(const k of SHK)if(k in d)S[k]=d[k];normS();cleanShare()}
 function shareData(){const o={};for(const k of SHK)o[k]=S[k];
   const used=new Set((S.menu||[]).flatMap(x=>[x.r].concat(Object.values(x.c||{}))));o.custRec=S.custRec.filter(c=>used.has(c.id));
   return {v:1,app:'hm',kind:'menu',at:Date.now(),s:o}}
@@ -1202,7 +1214,7 @@ async function ntSync(force){const n=ntS();if(!n.on||ntBusy)return;const items=n
   try{if(ntSupport()==='native'){const L=LN(),p=await L.getPending();if(p.notifications.length)await L.cancel({notifications:p.notifications.map(x=>({id:x.id}))});
       if(items.length)await L.schedule({notifications:items.map((i,k)=>({id:1000+k,title:i.title,body:i.body,schedule:{at:new Date(i.at),allowWhileIdle:true},extra:{url:i.url}}))})}
     else await api('/push/'+n.id+'/plan',{method:'POST',body:JSON.stringify({items})});
-    n.h=h;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}catch(e){}ntBusy=false}
+    n.h=h;persist()}catch(e){}ntBusy=false}
 async function ntEnable(){const n=ntS(),sp=ntSupport();
   try{if(sp==='native'){const L=LN();let pm=await L.checkPermissions();if(pm.display!=='granted')pm=await L.requestPermissions();if(pm.display!=='granted')throw new Error('izin');}
     else if(sp==='web'){if(await Notification.requestPermission()!=='granted')throw new Error('izin');
@@ -1249,7 +1261,7 @@ function roomApply(st){if(!st)return;let ch=false;
   for(const k in st.ops||{}){if(roomPend.has(k))continue;const v=!!st.ops[k].v,key=k.slice(2);
     if(k.startsWith('b:')){if(!!S.bought[key]!==v){if(v)S.bought[key]=true;else delete S.bought[key];ch=ch||true}}
     else if(k.startsWith('h:')){if(home(key)!==v){S.pantry[key]=v;ch=ch||true}}}
-  S.roomV=st.v;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  const vch=S.roomV!==st.v;S.roomV=st.v;if(ch||vch)persist();
   if(ch){if(ch==='menu'){renderOrRegen();toast('Ortak menü güncellendi')}else{renderList();renderTop()}}}
 async function roomTick(){if(!S.room||!SRV||document.visibilityState!=='visible'||genBusy)return;try{roomApply(await api('/r/'+S.room.id+'?v='+(S.roomV||0)))}catch(e){}}
 function roomStart(){clearInterval(roomPoll);if(S.room&&SRV){roomPoll=setInterval(roomTick,5000);roomTick()}}
@@ -1302,7 +1314,9 @@ const SLD={k:'kahvaltısına',o:'öğle yemeğine',a:'akşamına'},SLG={k:'kahva
 const trn=t=>String(t).toLocaleLowerCase('tr-TR').replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ö/g,'o').replace(/ü/g,'u');
 const catOf=r=>r.t==='k'?'Kahvaltı':r.role?RCAT[r.role]:(GRP.filter(([g])=>r.gm&GBIT[g]).map(x=>x[1]).join(', ')||'Ana yemek');
 function slotOk(r,x){const m=RB[x.r];if(!m)return false;if(r.t==='k')return x.s==='k';if(r.t==='y')return x.s!=='k';return !!r.role&&x.s!=='k'&&m.t==='y'}
-function openLib(pick){LIB={q:'',cat:'all',view:null,pick:pick==null?null:pick,d:null,s:null};$('libq').value='';const o=$('lib');o.hidden=false;o.dataset.v='list';document.body.style.overflow='hidden';renderLib();$('libb').scrollTop=0}
+// Kitaplık açıkken kişi, market ve fiyat değişmez: tarif maliyeti bir kez hesaplanır
+let LCOST=new Map();const libCost=r=>{let v=LCOST.get(r);if(v==null)LCOST.set(r,v=mealCost(r));return v};
+function openLib(pick){LCOST=new Map();LIB={q:'',cat:'all',view:null,pick:pick==null?null:pick,d:null,s:null};$('libq').value='';const o=$('lib');o.hidden=false;o.dataset.v='list';document.body.style.overflow='hidden';renderLib();$('libb').scrollTop=0}
 function closeLib(){$('lib').hidden=true;LIB=null;if($('sheet').hidden)document.body.style.overflow=''}
 function libPool(){let p=R.filter(r=>r.t==='k'||r.t==='y'||r.role);if(LIB.pick!=null){const x=S.menu[LIB.pick];p=p.filter(r=>x&&(x.s==='k'?r.t==='k':r.t==='y'))}return p}
 function renderLib(){if(!LIB)return;const o=$('lib');
@@ -1312,7 +1326,7 @@ function renderLib(){if(!LIB)return;const o=$('lib');
   const cats=LCAT.filter(([k,,f])=>k==='all'||pool.some(f));if(!cats.some(c=>c[0]===LIB.cat))LIB.cat='all';
   $('libc').innerHTML=cats.length>2?cats.map(([k,n])=>`<button class="chip" data-act="libcat" data-v="${k}" aria-pressed="${LIB.cat===k}">${n}</button>`).join(''):'';
   renderLibList()}
-function renderLibList(){const pool=libPool(),f=(LCAT.find(c=>c[0]===LIB.cat)||LCAT[0])[2],q=trn(LIB.q.trim()),hit=r=>trn(r.n).includes(q)||r.i.some(([k])=>trn(I[k].n).includes(q));
+function renderLibList(){const pool=libPool(),f=(LCAT.find(c=>c[0]===LIB.cat)||LCAT[0])[2],q=trn(LIB.q.trim()),hit=r=>(r.tn??=trn(r.n)).includes(q)||(r.itn??=r.i.map(([k])=>trn(I[k].n))).some(t=>t.includes(q));
   const inMenu=new Set((S.menu||[]).flatMap(x=>[x.r].concat(Object.values(x.c||{}))));
   const list=pool.filter(f).filter(r=>!q||hit(r)).sort((a,b)=>(a.off-b.off)||a.n.localeCompare(b.n,'tr'));
   if(LIB.cat==='have'){const h=haveSet(),rows=list.map(r=>({r,...haveInfo(r)})).filter(o=>o.used>0).sort((a,b)=>a.miss.length-b.miss.length||b.used-a.used||(a.r.off-b.r.off)||a.r.n.localeCompare(b.r.n,'tr'));
@@ -1322,7 +1336,7 @@ function renderLibList(){const pool=libPool(),f=(LCAT.find(c=>c[0]===LIB.cat)||L
     $('libb').innerHTML=hvHTML()+(!h.size?'':rows.length?grp.map(([t,g])=>`<h4 class="lgh">${t} <span>${g.length}</span></h4><div class="card lbl">${g.slice(0,40).map(row).join('')}</div>`).join('')
       :'<div class="card"><p class="note" style="margin:0">Bu malzemelerle eşleşen tarif yok.</p></div>');return}
   $('libn').textContent=list.length+' tarif';
-  $('libb').innerHTML=list.length?`<div class="card lbl">${list.map(r=>`<button class="lr" data-act="libopen" data-id="${esc(r.id)}"><span><b>${S.likes[r.id]>0?ic('heart','ic sm hr'):''}${esc(r.n)}</b><small>${esc(catOf(r))} · ${r.dk} dk · ≈ ${money(mealCost(r))}</small></span>${inMenu.has(r.id)?'<span class="tag">menüde</span>':r.off?'<span class="tag off">mevsimi değil</span>':'<span></span>'}${ic('chev','chev')}</button>`).join('')}</div>`
+  $('libb').innerHTML=list.length?`<div class="card lbl">${list.map(r=>`<button class="lr" data-act="libopen" data-id="${esc(r.id)}"><span><b>${S.likes[r.id]>0?ic('heart','ic sm hr'):''}${esc(r.n)}</b><small>${esc(catOf(r))} · ${r.dk} dk · ≈ ${money(libCost(r))}</small></span>${inMenu.has(r.id)?'<span class="tag">menüde</span>':r.off?'<span class="tag off">mevsimi değil</span>':'<span></span>'}${ic('chev','chev')}</button>`).join('')}</div>`
     :(()=>{const all=q&&LIB.cat!=='all'?pool.filter(hit).length:0;
       return `<div class="card"><p class="note" style="margin:0">${all?`Bu kategoride “${esc(LIB.q)}” yok.`:`“${esc(LIB.q)}” için tarif yok. Başka bir kelime dene.`}</p>${all?`<button class="btn wide" data-act="libcat" data-v="all" style="margin-top:10px">Tüm tariflerde göster (${all})</button>`:''}</div>`})()}
 // Elimdekilerle pişir
@@ -1567,15 +1581,19 @@ function shareText(){
 }
 function itemRow(r){const dn=!!S.bought[r.k],sr=srcM(r.k,r.b.m),p=(liveRec(r.k,r.b.m)||{}).p||0;
   return `<div class="it${dn?' done':''}"><input type="checkbox" id="b-${r.k}" data-k="${r.k}"${dn?' checked':''}><label class="nm" for="b-${r.k}">${I[r.k].n}${p>0?` <em class="dsc">%${Math.round(p)}</em>`:''}<small>gereken ${needTxt(r.k,r.n)}${r.st>0?` · dolapta ${needTxt(r.k,r.st)} var`:''}</small></label><div class="pr"><b>${buyTxt(r.k,r.b)}</b><small>${money(r.b.c)}${sr==='güncel'?' · güncel':sr==='senin'?' · senin':''}</small></div><button class="hb2" data-act="home" data-k="${r.k}" aria-label="${I[r.k].n} evde var, listeden çıkar" title="Evde var">${ic('home','ic')}</button></div>`}
-function renderList(){
+// Alınan işaretlenince yalnızca sayaç ve çubuk güncellenir
+let LB=[];
+function listProgress(){const n=LB.length,done=LB.filter(k=>S.bought[k]).length;
+  $('lsum').textContent=`${n} kalem · ${done} alındı · miktarlar paket ve tartıya yuvarlandı`;
+  $('lbar').firstChild.style.width=(n?done/n*100:0).toFixed(1)+'%';$('lbar').classList.toggle('full',!!n&&done===n);$('clrb').hidden=!done}
+function renderList(){if(lazy('liste',renderList))return;
   const rows=listData(),buyR=rows.filter(r=>r.b),stockR=rows.filter(r=>!r.b&&!r.h),hm=rows.filter(r=>r.h),sp=splitM();
-  const tot=buyR.reduce((s,r)=>s+r.b.c,0),done=buyR.filter(r=>S.bought[r.k]).length;
+  const tot=buyR.reduce((s,r)=>s+r.b.c,0);LB=buyR.map(r=>r.k);
   $('lmk').textContent=mkLabel(sp)+' · tahmini fiş';
   $('ltot').textContent=money(tot);
-  $('lsum').textContent=`${buyR.length} kalem · ${done} alındı · miktarlar paket ve tartıya yuvarlandı`;
-  $('lbar').firstChild.style.width=(buyR.length?done/buyR.length*100:0).toFixed(1)+'%';$('lbar').classList.toggle('full',!!buyR.length&&done===buyR.length);
+  listProgress();
   $('wa').href='https://wa.me/?text='+encodeURIComponent(shareText());
-  $('sharebtn').hidden=!navigator.share;$('wa').hidden=!!navigator.share;$('clrb').hidden=!done;
+  $('sharebtn').hidden=!navigator.share;$('wa').hidden=!!navigator.share;
   renderCompare();
   let h='',n=3;
   if(sp){for(const m of sp){const g=buyR.filter(r=>r.b.m.id===m.id);if(!g.length)continue;
@@ -1615,7 +1633,7 @@ function hbars(items,total,fmt){
   fmt=fmt||money;const mx=Math.max(...items.map(x=>x.v),1);
   return items.map(x=>`<div class="hb"><span>${x.n}</span><span class="tr"><i style="width:${x.v/mx*100}%"></i></span><b>${fmt(x.v)}${total?`<small> · %${Math.round(x.v/total*100)}</small>`:''}</b></div>`).join('');
 }
-function renderBudget(){
+function renderBudget(){if(lazy('butce',renderBudget))return;
   const c=cost(S.menu),b=S.budget,rows=listData(),buyR=rows.filter(r=>r.b);
   const used=buyR.reduce((s,r)=>s+unitCost(r.k,r.n),0);
   const Rr=52,C=2*Math.PI*Rr,f=Math.min(1,c/b),rs=c>b?' over':c/b>=.92?' warn':'';
@@ -1655,7 +1673,7 @@ function renderHist(){
     <p class="note">Ortalama sapma: ${avgd>=0?'%'+Math.round(avgd)+' fazla':'%'+Math.round(-avgd)+' az'} ödüyorsun. <button class="lnk" data-act="hdel">Son kaydı sil</button></p>`;
 }
 // ---- Marketler ----
-function renderMarkets(){
+function renderMarkets(){if(lazy('marketler',renderMarkets))return;
   const lv=m=>m<=1.05?'Ucuz':m<=1.15?'Uygun':m<=1.27?'Orta':'Pahalı';
   $('locl').textContent=S.loc.label;
   $('kms').innerHTML=[1,2,3,5].map(v=>`<button class="chip" data-act="km" data-v="${v}" aria-pressed="${S.km===v}">${v} km</button>`).join('');
@@ -1665,7 +1683,7 @@ function renderMarkets(){
     return `<div class="mk${on?' on':''}"><button class="mkp" data-act="pick" data-id="${esc(m.id)}" aria-pressed="${on}"><span class="rd" aria-hidden="true"></span><span><b>${esc(m.n)}</b><small>${[m.km?'≈ '+nf(m.km)+' km':'',m.h].filter(Boolean).map(esc).join(' · ')||esc(m.a||'')}</small>${n?`<small>${n} ürünün güncel fiyatı var</small>`:''}</span><span class="lvl">${lv(m.m)}</span></button><a class="ib3" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(m.n)} haritada aç">${ic('pin','ic')}</a>${m.cu?`<button class="ib3" data-act="del" data-id="${esc(m.id)}" aria-label="${esc(m.n)} sil">${ic('x','ic')}</button>`:''}</div>`}).join('');
   setStatus();
 }
-function renderPrices(){
+function renderPrices(){if(lazy('marketler',renderPrices))return;
   const mine=myP(),m=curM();
   $('psum').textContent=m.n+' için. Rafta gördüğün fiyatı yaz; boş bırakırsan güncel ya da tahmini fiyat kullanılır.';
   $('prices').innerHTML=Object.keys(I).map(k=>{const it=I[k],r=liveRec(k,m),sr=srcM(k,m),pr=pM(k,m);
@@ -1773,9 +1791,13 @@ function swap(i){
   if(s!=='k'){for(const o of ok){const t=cur.map(x=>({...x}));t[i].r=o.r.id;o.b=balPen(t)}const mb=Math.min(...ok.map(o=>o.b));ok=ok.filter(o=>o.b<=mb+1e-9)}
   cur[i].r=ok[Math.random()*ok.length|0].r.id;cur[i].co={};cur[i].c=compose(cur[i],RB[cur[i].r]);save();refresh();
 }
+// Görünmeyen sekme yeniden çizilmez; açılınca çizilir
+const DIRTY=new Set();
+function lazy(tab,fn){const cur=document.body.dataset.tab;if(!cur||cur===tab)return false;DIRTY.add(fn);return true}
 function showTab(){
   const t=(location.hash||'#menu').slice(1),ok=TABS.includes(t)?t:'menu';
   document.body.dataset.tab=ok;
+  for(const f of [...DIRTY]){DIRTY.delete(f);f()}
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+ok));
   document.querySelectorAll('.tabbar a').forEach(a=>a.dataset.tab===ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   window.scrollTo(0,0);
@@ -1897,7 +1919,7 @@ document.addEventListener('change',e=>{
   else if(t.id==='sk'){$('su').textContent=unitLbl(t.value)}
   else if(t.closest&&t.closest('.frow')&&t.tagName==='SELECT'&&FR){const u=t.closest('.frow').querySelector('.u');if(u)u.textContent=unitLbl(t.value)}
   else if(t.dataset.sk){const q=num2(t.value);if(q>0)S.stock[t.dataset.sk]=q;else delete S.stock[t.dataset.sk];save();refresh()}
-  else if(t.dataset.k&&t.type==='checkbox'){S.bought[t.dataset.k]=t.checked;roomOp('b:'+t.dataset.k,t.checked);save();t.closest('.it').classList.toggle('done',t.checked);renderList()}
+  else if(t.dataset.k&&t.type==='checkbox'){S.bought[t.dataset.k]=t.checked;roomOp('b:'+t.dataset.k,t.checked);save();t.closest('.it').classList.toggle('done',t.checked);listProgress()}
   else if(t.dataset.pk){const k=t.dataset.pk,id=curM().id,v=num2(t.value);S.prices[id]=S.prices[id]||{};if(t.value.trim()===''||!(v>0))delete S.prices[id][k];else S.prices[id][k]=v;save();renderTop();renderMenu();renderList();renderBudget()}
 });
 document.addEventListener('submit',async e=>{const f=e.target.closest&&e.target.closest('.lpf');if(!f)return;e.preventDefault();
