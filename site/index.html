@@ -31,7 +31,7 @@
 --red:#e5442a;--grad:linear-gradient(160deg,#ff6a48,#d9381e);--accent:light-dark(#c7361d,#ff7a5c);--rtint:light-dark(#fde1da,rgba(255,90,60,.17));
 --amber:light-dark(#9a6a10,#ffb547);--atint:light-dark(rgba(255,241,214,.85),rgba(255,181,71,.1));--aline:light-dark(rgba(242,177,58,.45),rgba(255,181,71,.3));
 --green:light-dark(#23794a,#5fd197);--gtint:light-dark(#dcf2e4,rgba(79,196,138,.15));
---est:light-dark(#d3cabf,#4a4a53);--viz:light-dark(#c98008,#ffb547);--vizd:light-dark(#efd29c,rgba(255,181,71,.3));--data:light-dark(#2f8f5b,#4fc48a);--data2:light-dark(#1b6640,#a3e6c2);
+--est:light-dark(#d3cabf,#4a4a53);--viz:light-dark(#c98008,#ffb547);--vizd:light-dark(#efd29c,rgba(255,181,71,.3));--vreal:light-dark(#c98008,#d68a1e);--vest:light-dark(#3d6fbf,#6c96dc);--data:light-dark(#2f8f5b,#4fc48a);--data2:light-dark(#1b6640,#a3e6c2);
 --sh:light-dark(rgba(23,20,15,.05),rgba(0,0,0,0));--sh2:light-dark(rgba(60,40,20,.06),rgba(0,0,0,.18));
 --sat:max(var(--safe-area-inset-top,0px),env(safe-area-inset-top,0px));--sab:max(var(--safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -180,15 +180,16 @@ textarea{width:100%;min-height:160px;margin-top:12px;border:1px solid var(--line
 .hb b{white-space:nowrap;text-align:right;font-weight:600}
 .hb b small{color:var(--mute);font-weight:500}
 @keyframes grow{from{transform:scaleX(0)}}
-.plot{position:relative;height:150px;margin-top:34px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;border-bottom:1px solid var(--line)}
+.plot{position:relative;height:150px;margin-top:34px;display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));gap:6px;align-items:end;border-bottom:1px solid var(--line)}
 .plot button{height:100%;border:0;background:none;padding:0;display:flex;align-items:flex-end;justify-content:center;position:relative}
-.plot .b{display:block;width:64%;max-width:30px;background:var(--vizd);border-radius:8px 8px 3px 3px;min-height:3px;transform-origin:bottom;animation:growy .7s cubic-bezier(.2,.8,.2,1) both}
-.plot button[aria-pressed=true] .b{background:var(--viz);box-shadow:0 4px 14px light-dark(rgba(201,128,8,.25),rgba(255,181,71,.3))}
+.plot .b{display:block;width:64%;max-width:30px;background:var(--bc,var(--vizd));border-radius:4px 4px 0 0;min-height:3px;transform-origin:bottom;animation:growy .7s cubic-bezier(.2,.8,.2,1) both}
+.plot button[aria-pressed=true]{--bc:var(--viz)}
+.plot:not(.hp) button[aria-pressed=true] .b{box-shadow:0 4px 14px light-dark(rgba(201,128,8,.25),rgba(255,181,71,.3))}
 .plot .vl{position:absolute;left:50%;transform:translateX(-50%);font:600 12px 'Space Grotesk',sans-serif;white-space:nowrap;color:var(--ink);pointer-events:none;z-index:2}
 @keyframes growy{from{transform:scaleY(0)}}
 .avg{position:absolute;left:0;right:0;border-top:1.5px dashed light-dark(rgba(23,20,15,.35),rgba(255,255,255,.35));pointer-events:none;z-index:1}
 .avg span{position:absolute;right:0;top:-11px;font-size:11.5px;line-height:18px;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 8px}
-.xl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;color:var(--mute);margin-top:6px}
+.xl{display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));gap:6px;text-align:center;font-size:13px;color:var(--mute);margin-top:6px}
 .xl .on{color:var(--ink);font-weight:700}
 .dsel{margin:12px 0 0;font-size:14px;color:var(--mute)}
 .dsel b{color:var(--ink)}
@@ -306,14 +307,11 @@ textarea.inp{min-height:120px;font:16px/1.5 Inter,sans-serif}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .swt{width:12px;height:12px;border-radius:3px;display:inline-block}
-i.swt.est,.b.est{background:var(--est)}i.swt.real{background:var(--viz)}
+i.swt.est{background:var(--vest)}i.swt.real{background:var(--vreal)}.plot .b.est{--bc:var(--vest)}.plot .b.real{--bc:var(--vreal)}
 .plot.hp{height:130px;margin-top:14px}
 .plot.hp button{gap:3px;justify-content:center}
 .plot.hp .b{width:42%;max-width:22px}
-.plot.hp .b.real{background:var(--viz)}
 .plot.hp button[aria-pressed=false] .b{opacity:.5}
-.plot.hp .b{box-shadow:none!important}
-.plot.hp button[aria-pressed=true] .b.est{background:var(--est)}
 .cook{position:fixed;inset:0;z-index:40;background:var(--app);display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) 20px calc(16px + var(--sab));opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s}
 .cook.on{opacity:1;transform:none}
 .cktop{display:flex;align-items:center;gap:12px}
@@ -1626,7 +1624,7 @@ function renderBudget(){
   const dm=Math.max(...days.map(x=>x.v),1),avg=days.reduce((s,x)=>s+x.v,0)/7;
   if(selDay==null||!days[selDay])selDay=days.reduce((a,x)=>x.v>days[a].v?x.d:a,0);
   const sd=days[selDay];
-  $('bdays').innerHTML=`<div class="plot">${days.map(x=>`<button data-act="day" data-v="${x.d}" aria-pressed="${x.d===selDay}" aria-label="${DAYS[x.d]}: ${money(x.v)}"><span class="b" style="height:${(x.v/dm*100).toFixed(1)}%;animation-delay:${x.d*40}ms"></span>${x.d===selDay?`<span class="vl" style="bottom:calc(${(x.v/dm*100).toFixed(1)}% + 4px)">${money(x.v)}</span>`:''}</button>`).join('')}<div class="avg" style="bottom:${(avg/dm*100).toFixed(1)}%"><span>ort. ${money(avg)}</span></div></div>
+  $('bdays').innerHTML=`<div class="plot">${days.map(x=>`<button data-act="day" data-v="${x.d}" aria-pressed="${x.d===selDay}" aria-label="${DAYS[x.d]}: ${money(x.v)}" title="${DAYS[x.d]}: ${money(x.v)}"><span class="b" style="height:${(x.v/dm*100).toFixed(1)}%;animation-delay:${x.d*40}ms"></span>${x.d===selDay?`<span class="vl" style="bottom:calc(${(x.v/dm*100).toFixed(1)}% + 4px)">${money(x.v)}</span>`:''}</button>`).join('')}<div class="avg" style="bottom:${(avg/dm*100).toFixed(1)}%"><span>ort. ${money(avg)}</span></div></div>
     <div class="xl">${DS.map((n,i)=>`<span${i===selDay?' class="on"':''}>${n}</span>`).join('')}</div>
     <p class="dsel"><b>${DAYS[selDay]} · ≈ ${money(sd.v)}</b><br>${sd.it.map(y=>esc(y.r.n)+(y.lo?' (dünden)':'')).join(' · ')}</p>`;
   $('bdayt').innerHTML=`<thead><tr><th>Gün</th><th>Yemekler</th><th class="n">Değer</th></tr></thead><tbody>${days.map(x=>`<tr><td>${DAYS[x.d]}</td><td>${x.it.map(y=>esc(y.r.n)).join(', ')}</td><td class="n">${money(x.v)}</td></tr>`).join('')}</tbody>`;
@@ -1647,8 +1645,8 @@ function renderHist(){
   if(selHist==null||selHist>=H.length)selHist=H.length-1;
   const s=H[selHist],dif=(s.real-s.est)/s.est*100,avgd=H.reduce((a,h)=>a+(h.real-h.est)/h.est*100,0)/H.length;
   $('hist').innerHTML=`<div class="legend"><span><i class="swt est"></i>Tahmini</span><span><i class="swt real"></i>Gerçek</span></div>
-    <div class="plot hp" style="grid-template-columns:repeat(${H.length},minmax(0,1fr))">${H.map((h,i)=>`<button data-act="hsel" data-v="${i}" aria-pressed="${i===selHist}" aria-label="${new Date(h.at).toLocaleDateString('tr-TR')}: tahmini ${money(h.est)}, gerçek ${money(h.real)}"><span class="b est" style="height:${(h.est/mx*100).toFixed(1)}%"></span><span class="b real" style="height:${(h.real/mx*100).toFixed(1)}%"></span></button>`).join('')}</div>
-    <div class="xl" style="grid-template-columns:repeat(${H.length},minmax(0,1fr))">${H.map((h,i)=>`<span${i===selHist?' class="on"':''}>${new Date(h.at).toLocaleDateString('tr-TR',{day:'numeric',month:'numeric'})}</span>`).join('')}</div>
+    <div class="plot hp" style="--n:${H.length}">${H.map((h,i)=>`<button data-act="hsel" data-v="${i}" aria-pressed="${i===selHist}" aria-label="${new Date(h.at).toLocaleDateString('tr-TR')}: tahmini ${money(h.est)}, gerçek ${money(h.real)}" title="${new Date(h.at).toLocaleDateString('tr-TR')}: tahmini ${money(h.est)}, gerçek ${money(h.real)}"><span class="b est" style="height:${(h.est/mx*100).toFixed(1)}%"></span><span class="b real" style="height:${(h.real/mx*100).toFixed(1)}%"></span></button>`).join('')}</div>
+    <div class="xl" style="--n:${H.length}">${H.map((h,i)=>`<span${i===selHist?' class="on"':''}>${new Date(h.at).toLocaleDateString('tr-TR',{day:'numeric',month:'numeric'})}</span>`).join('')}</div>
     <p class="dsel"><b>${new Date(s.at).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})} · ${esc(s.mk||'')}</b><br>Tahmini ${money(s.est)} · gerçek ${money(s.real)} · ${dif>=0?'%'+Math.round(dif)+' fazla':'%'+Math.round(-dif)+' az'}</p>
     <p class="note">Ortalama sapma: ${avgd>=0?'%'+Math.round(avgd)+' fazla':'%'+Math.round(-avgd)+' az'} ödüyorsun. <button class="lnk" data-act="hdel">Son kaydı sil</button></p>`;
 }
